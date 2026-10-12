@@ -20,13 +20,13 @@ const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 export const AUDIO_SLOTS = {
   welcome: {
-    label: 'Website Welcome Audio',
+    label: 'Website Welcome Music',
     description: 'Plays when a visitor opens the homepage (the welcome popup).',
     defaultUrl: welcomeDefault,
     defaultName: 'skyteck.mp3',
   },
   admin: {
-    label: 'Admin Login Audio',
+    label: 'Admin Login Music',
     description: 'Plays once after an administrator signs in successfully.',
     defaultUrl: adminDefault,
     defaultName: 'admin.mp3',

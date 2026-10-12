@@ -15,7 +15,7 @@ import { Container } from "./Section";
 import Logo from "./Logo";
 
 const linkClass =
-  "group inline-flex items-center gap-2 py-1 text-muted transition-all duration-300 hover:translate-x-1 hover:text-ink";
+  "group inline-flex items-center gap-2 py-1 text-muted transition-all duration-300 hover:translate-x-1 hover:text-primary-text";
 
 function FooterLink({ to, children }) {
   return (
@@ -67,7 +67,8 @@ export default function Footer() {
     "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110";
 
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-surface/40 pb-24 pt-14 sm:pb-12 sm:pt-16">
+    <footer className="relative overflow-hidden border-t border-line bg-linear-to-b from-surface/60 via-surface/30 to-bg pb-24 pt-14 sm:pb-12 sm:pt-16">
+      <span aria-hidden="true" className="section-rule" />
       <div
         aria-hidden="true"
         className="dot-grid pointer-events-none absolute inset-0 opacity-40"

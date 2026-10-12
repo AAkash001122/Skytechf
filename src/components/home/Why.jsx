@@ -38,12 +38,14 @@ export default function Why() {
           <li key={w.title} className={`min-w-0 ${spans[i]}`}>
             <Reveal delay={i * 0.08} className="h-full">
               <SpotlightCard className="card-bright group h-full rounded-3xl border border-ink/10 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_20px_50px_-20px] hover:shadow-primary/30 sm:p-7">
+                <span aria-hidden="true" className="absolute right-0 top-0 font-mono text-xs tracking-widest text-success/70">0{i + 1}</span>
                 <WhyVisual icon={w.icon} />
                 <h3 className="mt-6 text-xl font-semibold">{w.title}</h3>
                 <p className="mt-2 text-muted">{w.text}</p>
                 <p className="mt-5 inline-flex w-fit items-center rounded-full border border-ink/10 bg-ink/5 px-3 py-1 text-xs font-semibold text-accent-text">
                   {w.tag}
                 </p>
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-4 -bottom-3 h-px bg-linear-to-r from-transparent via-primary to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               </SpotlightCard>
             </Reveal>
           </li>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, FileAudio, LoaderCircle, Pause, Play, RotateCcw, Upload } from 'lucide-react';
-import { api, uploadFile } from './api';
+import { api, ApiError, uploadFile } from './api';
 import { AUDIO_SLOTS, refreshAudioConfig, resolveAudio } from '../audio/audioConfig';
 import { playPreview, stopPreview } from '../audio/audioManager';
 import { btnDanger, btnGhost, btnPrimary, cardClass, ConfirmDialog, fmtDate, Skeleton } from './ui';
 
+const API_HOST = (import.meta.env.VITE_API_URL ?? '').replace(/^https?:\/\//, '') || `${window.location.host} (same origin)`;
 const MIN_BYTES = 1024;
 const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
@@ -158,14 +159,14 @@ function SlotCard({ slot, state, maxBytes, onChanged }) {
 
 export default function AudioSettings() {
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null); // { message, status }
 
   const load = useCallback(async () => {
-    setError('');
+    setError(null);
     try {
       setData(await api('/audio'));
     } catch (e) {
-      setError(e.message);
+      setError({ message: e.message, status: e instanceof ApiError ? e.status : 0 });
     }
   }, []);
 
@@ -179,17 +180,32 @@ export default function AudioSettings() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Audio &amp; Welcome Experience Settings</h1>
+      <h1 className="text-3xl font-semibold">Music Management</h1>
+      <p className="mt-1 text-sm font-medium text-primary-text">Audio &amp; Welcome Experience Settings</p>
       <p className="mt-1 max-w-2xl text-sm text-muted">
         Replace the sounds used on the website and in this panel. Uploaded files are stored in your MongoDB database and the active
         choice is saved there too, so changes survive refreshes and redeploys and apply to every visitor right away.
       </p>
 
       {error && (
-        <p role="alert" className="mt-6 flex items-start gap-3 rounded-xl border border-line bg-surface p-4 text-sm">
-          <CircleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-primary-text" /> {error}
-          <button type="button" onClick={load} className="ml-auto underline">Retry</button>
-        </p>
+        <div role="alert" className="mt-6 rounded-2xl border border-red-400/30 bg-red-500/10 p-5 text-sm">
+          <p className="flex items-start gap-3 font-medium">
+            <CircleAlert aria-hidden="true" size={18} className="mt-0.5 shrink-0 text-red-300" /> Could not load the music settings: {error.message}
+          </p>
+          <ul className="mt-3 list-disc space-y-1 pl-9 text-muted">
+            {error.status === 0 && (
+              <>
+                <li>The browser could not reach the API at <span className="font-mono text-ink">{API_HOST}</span>.</li>
+                <li>On a deployed site this is almost always CORS: add this site&apos;s address (<span className="font-mono text-ink">{window.location.origin}</span>) to <span className="font-mono text-ink">CORS_ORIGIN</span> on the backend host and restart it.</li>
+                <li>Free hosts can also take about a minute to wake up. Retry after a moment.</li>
+              </>
+            )}
+            {error.status === 503 && <li>The backend is running but MongoDB (where the music files are stored) is not connected. Check <span className="font-mono text-ink">MONGODB_URI</span>.</li>}
+            {(error.status === 401 || error.status === 403) && <li>Your session is not allowed to manage music. Sign in again as an administrator.</li>}
+            {error.status >= 500 && error.status !== 503 && <li>The server returned an error. Check the backend logs.</li>}
+          </ul>
+          <button type="button" onClick={load} className={`${btnGhost} mt-4`}>Retry</button>
+        </div>
       )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">

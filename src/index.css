@@ -324,3 +324,19 @@
   background-clip: text;
   color: transparent;
 }
+
+/* Admin top-bar welcome marquee: neon green to cyan, glowing, seamless right-to-left loop */
+.marquee-viewport { container-type: inline-size; }
+@keyframes nav-marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100cqw - 100%)); } }
+@utility nav-marquee { animation: nav-marquee 16s linear infinite; will-change: transform; }
+.marquee-viewport:hover .nav-marquee { animation-play-state: paused; }
+@utility neon-text {
+  background-image: linear-gradient(90deg, #34d399, #22d3ee 45%, #34d399);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.55)) drop-shadow(0 0 14px rgba(34, 211, 238, 0.25));
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-viewport .nav-marquee { position: static; transform: none; animation: none; }
+}

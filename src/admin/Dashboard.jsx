@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import Terminal from '../components/welcome/Terminal';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarClock, Inbox, MailCheck, MailWarning } from 'lucide-react';
+import { ArrowRight, CalendarClock, Inbox, MailCheck, MailWarning, Music, ShieldCheck } from 'lucide-react';
 import { api } from './api';
 import { useNotifications } from './NotificationsContext';
 import { BarChart, Donut, Sparkline } from './Charts';
 import { cardClass, Skeleton, timeAgo } from './ui';
+
+const SUBTITLE = 'Full-Stack Software Engineering | Ethical Hacking | Cybersecurity | Cloud Engineering';
 
 const stats = [
   { key: 'total', label: 'Total messages', icon: Inbox },
@@ -39,8 +41,31 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Dashboard</h1>
-      <p className="mt-1 text-sm text-muted">Overview of your contact inbox.</p>
+      <section aria-label="Welcome" className="relative overflow-hidden rounded-3xl border border-blue-400/25 bg-linear-to-br from-[#0C1C45] via-[#08132E] to-[#060F20] p-6 shadow-[0_24px_70px_-34px_rgba(37,99,235,0.7)] sm:p-8">
+        <div aria-hidden="true" className="grid-fade pointer-events-none absolute inset-0 opacity-25" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(37,99,235,.35), transparent)' }} />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(52,211,153,.12), transparent)' }} />
+        <div aria-hidden="true" className="scan-line pointer-events-none absolute inset-x-0 top-0 h-12 bg-linear-to-b from-transparent via-blue-400/10 to-transparent motion-reduce:hidden" />
+        <div className="relative">
+          <p className="flex items-center gap-2 font-mono text-xs tracking-widest text-success">
+            <span aria-hidden="true" className="caret inline-block h-3 w-1.5 bg-success/80" /> $ whoami &mdash; admin session active
+          </p>
+          <h1 className="mt-3 text-balance text-2xl font-bold leading-tight sm:text-4xl">Dashboard</h1>
+          <p className="mt-3 max-w-3xl text-sm font-medium text-blue-100/80 sm:text-base">{SUBTITLE}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/admin/audio" className="btn-shine inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-bg shadow-md shadow-primary/20 transition-all hover:-translate-y-px hover:shadow-[0_0_26px_-4px_var(--color-primary)]">
+              <Music size={16} aria-hidden="true" /> Music Management
+            </Link>
+            <Link to="/admin/messages" className="inline-flex items-center gap-2 rounded-xl border border-line bg-white/5 px-4 py-2.5 text-sm font-medium transition-all hover:-translate-y-px hover:border-accent/60 hover:bg-white/10">
+              <Inbox size={16} aria-hidden="true" /> Contact messages
+              {unread > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">{unread}</span>}
+            </Link>
+            <span className="ml-auto hidden items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-xs text-success sm:inline-flex">
+              <ShieldCheck size={14} aria-hidden="true" /> Secure session
+            </span>
+          </div>
+        </div>
+      </section>
       {error && <p role="alert" className="mt-6 rounded-xl border border-line bg-surface p-4 text-sm">{error}</p>}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
