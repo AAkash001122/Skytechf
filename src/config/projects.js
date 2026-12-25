@@ -79,10 +79,10 @@ export const projects = [
     slug: 'mannequin-care',
     name: 'Mannequin Care',
     category: 'Online store',
-    liveUrl: null, // add https://mannequincare.in once its SSL certificate is valid
-    image: null,
+    liveUrl: 'https://mannequincare.in',
+    image: '/projects/mannequin-care.webp',
     summary: 'An online store for beauty and hygiene products.',
-    features: ['Beauty and hygiene product categories', 'Shopping cart and help chat'],
+    features: ['Beauty and hygiene product categories', 'Shopping cart, wishlist and blog'],
     tech: ['Next.js', 'MongoDB'],
   },
 ];
