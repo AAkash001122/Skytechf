@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, CircleAlert, CircleCheck, LoaderCircle, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { CircleAlert, CircleCheck, LoaderCircle, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { budgetRanges, projectTypes, site, whatsappLink } from '../config/site';
 import Seo from '../components/Seo';
 import Section, { SectionHeading } from '../components/Section';
@@ -166,15 +166,6 @@ export default function Contact() {
             <a href={`mailto:${contact.email}`} className="glow-hover flex items-center gap-4 rounded-2xl border border-line bg-surface p-5">
               <Mail aria-hidden="true" className="text-primary" />
               <span className="min-w-0"><span className="block font-semibold">Email</span><span className="break-all text-sm text-muted">{contact.email}</span></span>
-            </a>
-            <a
-              href={contact.bookCallUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glow-hover flex items-center gap-4 rounded-2xl border border-line bg-surface p-5"
-            >
-              <CalendarDays aria-hidden="true" className="text-primary" />
-              <span><span className="block font-semibold">Book a call</span><span className="text-sm text-muted">Pick a time that suits you</span></span>
             </a>
             <p className="flex items-center gap-3 px-1 text-sm text-muted">
               <MapPin size={18} aria-hidden="true" className="text-primary-text" />{contact.location}
