@@ -55,7 +55,7 @@ const replies = {
     links: [{ label: 'See careers', to: '/career' }],
   },
   portfolio: {
-    text: 'We have built a music, video and movie distribution platform, a film content management system and a music platform. The case studies have the details.',
+    text: 'We have built music distribution and streaming platforms, online stores and company websites. Our portfolio page has the details.',
     links: [{ label: 'View our work', to: '/portfolio' }],
   },
   timeline: { text: site.faqs[1].a, links: [{ label: 'Plan my project', to: '/contact' }] },
