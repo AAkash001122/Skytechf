@@ -35,7 +35,7 @@ const replies = {
     text: 'Happy to help. We work on fixed price, hourly or with a dedicated developer, and send a clear itemised quote after a short call. Share a few details and the team will reply within one working day.',
     links: [
       { label: 'Get a free quote', to: '/contact' },
-      { label: 'Book a call', href: contact.bookCallUrl },
+      { label: 'Chat on WhatsApp', href: whatsappLink() },
     ],
   },
   contact: {

@@ -29,7 +29,7 @@ export const projects = [
       'White-label platform pages',
       'Smart links, pricing plans and a music shop',
     ],
-    tech: [],
+    tech: ['React', 'Tailwind CSS', 'Node.js', 'Supabase'],
   },
   {
     slug: 'tuneraaga',
@@ -43,7 +43,7 @@ export const projects = [
       'Search for songs, artists and movies',
       'Sign-in with history and liked songs',
     ],
-    tech: ['React', 'Tailwind CSS', 'Zustand', 'Supabase'],
+    tech: ['React', 'Tailwind CSS', 'Node.js', 'Supabase'],
   },
   {
     slug: 'activyoddha',
@@ -53,7 +53,7 @@ export const projects = [
     image: '/projects/activyoddha.webp',
     summary: 'An online store for an Indian sports nutrition brand.',
     features: ['Product catalogue with prices and pack sizes', 'Shopping cart and customer login'],
-    tech: [],
+    tech: ['Node.js', 'MongoDB'],
   },
   {
     slug: 'ansuya-surgicals',
@@ -73,7 +73,7 @@ export const projects = [
     image: '/projects/prevego.webp',
     summary: 'A website for a pharma company with a medicine catalogue.',
     features: ['Product catalogue with prices', 'Product authenticity check with a QR code'],
-    tech: [],
+    tech: ['Node.js', 'MongoDB'],
   },
   {
     slug: 'mannequin-care',

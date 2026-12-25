@@ -3,7 +3,7 @@
 
 export const site = {
   name: 'SkyTech',
-  url: 'https://skytech.example.com', // [VERIFY] your real domain
+  url: 'https://skytechf-uwsw.vercel.app',
   tagline: 'We build web and software products that grow your business.',
   valueProp:
     'Custom web apps, SaaS platforms and business software, designed, built and supported by one focused team.',
@@ -16,19 +16,17 @@ export const site = {
     phone: '+91 84199 70652',
     whatsappNumber: '918419970652', // digits only, with country code
     whatsappMessage: 'Hi SkyTech, I would like to discuss a project.',
-    bookCallUrl: 'https://cal.com/your-link', // [ADD] your Calendly / Cal.com link
   },
 
   socials: [
-    { label: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/skytech' }, // [VERIFY]
-    { label: 'GitHub', icon: 'github', url: 'https://github.com/skytech' }, // [VERIFY]
-    { label: 'X (Twitter)', icon: 'x', url: 'https://x.com/skytech' }, // [VERIFY]
-    { label: 'Instagram', icon: 'instagram', url: 'https://instagram.com/skytech' }, // [VERIFY]
+    { label: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/in/akashkumar-singh-54581320b/' },
+    { label: 'GitHub', icon: 'github', url: 'https://github.com/AAkash001122' },
   ],
 
   nav: [
     { label: 'Home', to: '/' },
     { label: 'Services', to: '/services' },
+    { label: 'Portfolio', to: '/portfolio' },
     { label: 'About', to: '/about' },
     { label: 'Career', to: '/career' },
     { label: 'Contact', to: '/contact' },
