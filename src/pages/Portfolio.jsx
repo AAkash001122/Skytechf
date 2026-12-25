@@ -9,14 +9,14 @@ export default function Portfolio() {
     <>
       <Seo
         title="Portfolio"
-        description="Case studies from SkyTech: a media distribution platform, a film CMS and a music platform. See the problem, solution, tech and results."
+        description="Projects by SkyTech: music platforms, online stores and company websites. See the features, tech and live sites."
         path="/portfolio"
       />
       <Section className="pb-10 sm:pb-12">
         <SectionHeading
           eyebrow="Portfolio"
-          title="Case studies"
-          text="Real products for real businesses. Each one started with a problem worth solving."
+          title="Our work"
+          text="Real products for real businesses, from music platforms to online stores."
         />
       </Section>
       <Section className="pt-0 sm:pt-0">
