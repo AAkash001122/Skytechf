@@ -1,5 +1,5 @@
-import { CalendarDays } from 'lucide-react';
-import { site } from '../config/site';
+import { MessageCircle } from 'lucide-react';
+import { whatsappLink } from '../config/site';
 import { Container } from './Section';
 import Reveal from './Reveal';
 import Button from './Button';
@@ -22,8 +22,8 @@ export default function CtaBanner() {
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Button to="/contact" variant="light" className="px-7 py-3.5 text-base">Start your project</Button>
-              <Button href={site.contact.bookCallUrl} variant="outline" className="px-7 py-3.5 text-base">
-                <CalendarDays size={18} aria-hidden="true" /> Book a call
+              <Button href={whatsappLink()} variant="outline" className="px-7 py-3.5 text-base">
+                <MessageCircle size={18} aria-hidden="true" /> Chat on WhatsApp
               </Button>
             </div>
             </div>
