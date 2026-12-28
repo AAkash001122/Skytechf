@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 /** Bars for the last N days. Hover/focus shows the exact count. SVG only; grows in once on mount. */
-export function BarChart({ data }) {
+export function BarChart({ data, unit = 'messages', title = 'Messages received per day, last 14 days' }) {
   const [hover, setHover] = useState(null);
   const W = 560;
   const H = 190;
@@ -14,7 +14,7 @@ export function BarChart({ data }) {
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Messages received per day, last 14 days" className="h-auto w-full">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} className="h-auto w-full">
         <defs>
           <linearGradient id="bar-g" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#60A5FA" />
@@ -33,7 +33,7 @@ export function BarChart({ data }) {
           const w = bw * 0.64;
           const active = hover === i;
           return (
-            <g key={d.date} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${label(d.date)}: ${d.count} messages`}>
+            <g key={d.date} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0} aria-label={`${label(d.date)}: ${d.count} ${unit}`}>
               <rect x={pad.l + i * bw} y={pad.t} width={bw} height={H - pad.t - pad.b} fill="transparent" />
               <rect
                 x={x}

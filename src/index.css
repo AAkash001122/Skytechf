@@ -26,6 +26,37 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Light mode: same token names, so every component follows. Set by hooks/useTheme.js. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #F6F8FC;
+  --color-surface: #FFFFFF;
+  --color-line: #D5DEEB;
+  --color-ink: #0B1220;
+  --color-muted: #475569;
+  --color-primary: #0E7490;
+  --color-primary-text: #0369A1;
+  --color-accent: #0891B2;
+  --color-accent-text: #0E7490;
+  --color-success: #047857;
+}
+
+/* Areas with their own dark background keep the dark tokens in light mode. */
+.theme-dark {
+  color-scheme: dark;
+  color: var(--color-ink);
+  --color-bg: #080D19;
+  --color-surface: #0D1424;
+  --color-line: #1F2A44;
+  --color-ink: #F8FAFC;
+  --color-muted: #94A3B8;
+  --color-primary: #20C7E8;
+  --color-primary-text: #38BDF8;
+  --color-accent: #1597B0;
+  --color-accent-text: #20C7E8;
+  --color-success: #34D399;
+}
+
 @layer base {
   html { scroll-behavior: smooth; color-scheme: dark; }
   input, select, textarea { color: var(--color-ink); }

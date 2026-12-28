@@ -5,6 +5,7 @@ import Seo from '../components/Seo';
 import Section, { SectionHeading } from '../components/Section';
 import Button from '../components/Button';
 
+import { track } from '../analytics/track';
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^[+()\-\s\d]{7,20}$/;
@@ -73,6 +74,7 @@ export default function Contact() {
       }
       setValues(empty);
       setStatus('success');
+      track('action', { name: 'Enquiry form sent' });
     } catch {
       setStatus('error');
     }

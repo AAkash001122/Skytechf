@@ -1,0 +1,73 @@
+// Anonymous visit tracking. Nothing is sent for the admin's own browser or when the visitor asks not to be tracked.
+const API_URL = import.meta.env.VITE_API_URL ?? '';
+const OPT_OUT = 'skytech-no-track';
+const SESSION_GAP_MS = 30 * 60 * 1000;
+
+/** Called by the admin panel so your own visits are not counted. */
+export const excludeThisBrowser = () => {
+  try {
+    localStorage.setItem(OPT_OUT, '1');
+  } catch { /* storage blocked */ }
+};
+
+const newId = () =>
+  globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}-${Math.random().toString(36).slice(2, 12)}`;
+
+function ids() {
+  let visitorId = localStorage.getItem('skytech-visitor');
+  if (!visitorId) {
+    visitorId = newId();
+    localStorage.setItem('skytech-visitor', visitorId);
+  }
+  // A visit ends after 30 minutes without activity.
+  const [savedId, seen] = (localStorage.getItem('skytech-visit') ?? '').split('|');
+  const sessionId = savedId && Date.now() - Number(seen) < SESSION_GAP_MS ? savedId : newId();
+  localStorage.setItem('skytech-visit', `${sessionId}|${Date.now()}`);
+  return { visitorId, sessionId };
+}
+
+function referrerHost() {
+  try {
+    const host = new URL(document.referrer).hostname;
+    return host === window.location.hostname ? '' : host.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+let last = { key: '', at: 0 };
+
+export function track(type, data = {}) {
+  try {
+    if (localStorage.getItem(OPT_OUT) || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+    // React StrictMode runs effects twice in development; do not count that as two views.
+    const key = `${type}:${data.path ?? data.name ?? ''}`;
+    if (key === last.key && Date.now() - last.at < 1000) return;
+    last = { key, at: Date.now() };
+
+    fetch(`${API_URL}/api/activity`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        type,
+        ...ids(),
+        ...data,
+        referrer: referrerHost(),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        language: navigator.language,
+      }),
+    }).catch(() => {});
+  } catch { /* tracking must never break the site */ }
+}
+
+/** Name for a clicked link worth reporting, or null. */
+export function actionFor(link) {
+  const href = link.getAttribute('href') ?? '';
+  if (href.startsWith('https://wa.me/')) return 'WhatsApp click';
+  if (href.startsWith('tel:')) return 'Phone call click';
+  if (href.startsWith('mailto:')) return 'Email click';
+  if (href === '/contact') return 'Get a quote / contact click';
+  if (link.getAttribute('aria-label')?.startsWith('Visit live site')) return `Opened project: ${link.hostname.replace(/^www\./, '')}`;
+  return null;
+}

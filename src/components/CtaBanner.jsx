@@ -9,7 +9,7 @@ export default function CtaBanner() {
     <section className="py-20 sm:py-28">
       <Container>
         <Reveal>
-          <div className="cta-animated relative overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-12 sm:py-20">
+          <div className="theme-dark cta-animated relative overflow-hidden rounded-3xl px-6 py-14 text-center sm:px-12 sm:py-20">
             <div aria-hidden="true" className="float-y pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full border border-ink/20" />
             <div aria-hidden="true" className="float-y pointer-events-none absolute -bottom-16 -right-10 h-56 w-56 rounded-full border border-ink/15" style={{ animationDelay: '-3s' }} />
             <div aria-hidden="true" className="spin-slow pointer-events-none absolute right-[12%] top-8 hidden h-16 w-16 rounded-2xl border border-ink/25 sm:block" />

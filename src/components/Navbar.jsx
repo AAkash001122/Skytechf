@@ -4,11 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { site } from '../config/site';
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 
 const isCurrent = (to, pathname) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
 
 /** Floating glass navbar. A pill slides between the hovered item and the current page. */
-export default function Navbar() {
+export default function Navbar({ theme, onToggleTheme }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -45,7 +46,7 @@ export default function Navbar() {
       >
         <Logo />
 
-        <ul className="hidden items-center gap-1 md:flex" onMouseLeave={() => setHovered(null)}>
+        <ul className="hidden items-center gap-1 lg:flex" onMouseLeave={() => setHovered(null)}>
           {site.nav.map((item) => (
             <li key={item.to} onMouseEnter={() => setHovered(item.to)}>
               <NavLink
@@ -86,6 +87,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <Link
             to="/contact"
             className="group hidden items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-bg transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_28px_-4px] hover:shadow-primary active:scale-95 md:inline-flex lg:px-5"
@@ -95,7 +97,7 @@ export default function Navbar() {
           </Link>
           <button
             type="button"
-            className="rounded-lg border border-ink/10 p-2 text-ink transition-colors hover:bg-ink/10 md:hidden"
+            className="rounded-lg border border-ink/10 p-2 text-ink transition-colors hover:bg-ink/10 lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -114,7 +116,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-ink/15 bg-bg/95 p-3 shadow-xl shadow-bg/50 backdrop-blur-xl md:hidden"
+            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-ink/15 bg-bg/95 p-3 shadow-xl shadow-bg/50 backdrop-blur-xl lg:hidden"
           >
             <ul className="flex flex-col gap-1">
               {site.nav.map((item, i) => (

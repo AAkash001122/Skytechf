@@ -10,6 +10,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "framer-motion";
 import {
+  Activity,
   Bell,
   ExternalLink,
   Inbox,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import { useNotifications } from "./NotificationsContext";
+import { excludeThisBrowser } from "../analytics/track";
 import { timeAgo } from "./ui";
 import Logo from "../components/Logo";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
@@ -93,6 +95,7 @@ const navGroups = [
         icon: Inbox,
         badge: true,
       },
+      { to: "/admin/activity", label: "Visitor activity", icon: Activity, live: true },
     ],
   },
   {
@@ -132,7 +135,7 @@ function WelcomeMarquee() {
 }
 
 function Sidebar({ onNavigate }) {
-  const { unread } = useNotifications();
+  const { unread, online } = useNotifications();
   const { admin } = useAuth();
   return (
     <div className="flex h-full flex-col">
@@ -149,7 +152,7 @@ function Sidebar({ onNavigate }) {
               {group.title}
             </p>
             <div className="space-y-1">
-              {group.items.map(({ to, label, icon: Icon, badge }) => (
+              {group.items.map(({ to, label, icon: Icon, badge, live }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -164,6 +167,11 @@ function Sidebar({ onNavigate }) {
                 >
                   <Icon size={18} aria-hidden="true" />
                   <span className="flex-1">{label}</span>
+                  {live && online > 0 && (
+                    <span className="rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+                      {online} online
+                    </span>
+                  )}
                   {badge && unread > 0 && (
                     <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">
                       {unread > 99 ? "99+" : unread}
@@ -339,13 +347,41 @@ function AdminFooter() {
 }
 
 function Toast() {
-  const { toast, dismissToast } = useNotifications();
+  const { toast, dismissToast, visitAlert, dismissVisit } = useNotifications();
   const navigate = useNavigate();
   return (
     <div
       className="pointer-events-none fixed bottom-4 right-4 z-50 w-[min(22rem,calc(100vw-2rem))]"
       aria-live="polite"
     >
+      <AnimatePresence>
+        {visitAlert && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="pointer-events-auto mb-3 flex items-start gap-3 rounded-2xl border border-success/40 bg-surface p-4 shadow-2xl shadow-black/50"
+          >
+            <span className="mt-0.5 rounded-lg bg-success/10 p-2 text-success">
+              <Activity size={16} aria-hidden="true" />
+            </span>
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={() => {
+                dismissVisit();
+                navigate("/admin/activity");
+              }}
+            >
+              <p className="text-sm font-semibold">{visitAlert.title}</p>
+              <p className="text-xs text-muted">{visitAlert.text}</p>
+            </button>
+            <button type="button" onClick={dismissVisit} aria-label="Dismiss" className="text-muted hover:text-ink">
+              <X size={16} aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -480,6 +516,7 @@ export default function AdminLayout() {
 
   useEffect(() => {
     document.title = "Admin | SkyTech";
+    excludeThisBrowser();
     let meta = document.head.querySelector('meta[name="robots"]');
     if (!meta) {
       meta = document.createElement("meta");

@@ -77,9 +77,7 @@ export default function WelcomeIntro({ open, onClose }) {
   const reduce = useReducedMotion();
   const [blocked, setBlocked] = useState(false);
   const [muted, setMuted] = useState(false);
-  const openedAt = useRef(null);
-  // Anchor the 10 s to the first render of the open popup (not to when effects run), so it matches what the visitor sees.
-  if (open && openedAt.current === null) openedAt.current = performance.now();
+  const [started, setStarted] = useState(false); // true once the welcome sound is actually playing
 
   const explore = useCallback(() => {
     playWelcome(); // no-op if already playing; if autoplay was blocked, this click is the gesture that starts it
@@ -100,24 +98,21 @@ export default function WelcomeIntro({ open, onClose }) {
     return () => { document.documentElement.style.overflow = prev; };
   }, [open]);
 
-  // Exactly 10 s auto-close. The start time is kept in a ref so a Strict Mode remount resumes instead of restarting,
-  // and the cleanup guarantees only one timer is ever pending.
+  // Auto-close 10 s after the sound starts. While the browser is blocking sound the popup stays up,
+  // so the visitor's tap on it can start the welcome voice.
   useEffect(() => {
-    if (!open) {
-      openedAt.current = null;
-      return undefined;
-    }
-    const remaining = Math.max(0, AUTO_CLOSE_MS - (performance.now() - openedAt.current));
-    const timer = setTimeout(dismiss, remaining);
+    if (!open || !started) return undefined;
+    const timer = setTimeout(dismiss, AUTO_CLOSE_MS);
     return () => clearTimeout(timer);
-  }, [open, dismiss]);
+  }, [open, started, dismiss]);
 
-  // Try to autoplay; if the browser blocks it, start on the first interaction (other than Close).
+  // Try to autoplay; if the browser blocks it, start on the first tap, click or key press (other than Close).
   useEffect(() => {
     if (!open) return undefined;
     let cancelled = false;
     let armed = false;
-    const events = ['pointerdown', 'keydown', 'touchstart'];
+    // Only events that browsers accept as permission to play sound (a touch counts when the finger lifts).
+    const events = ['pointerup', 'touchend', 'click', 'keydown'];
     function disarm() {
       if (!armed) return;
       armed = false;
@@ -126,10 +121,18 @@ export default function WelcomeIntro({ open, onClose }) {
     }
     function onGesture(e) {
       if (e.target?.closest?.('[data-close]') || e.key === 'Escape') return;
-      playWelcome().then((ok) => { if (ok) disarm(); });
+      playWelcome().then((ok) => {
+        if (!ok) return;
+        setStarted(true);
+        disarm();
+      });
     }
     playWelcome().then((ok) => {
-      if (cancelled || ok) return;
+      if (cancelled) return;
+      if (ok) {
+        setStarted(true);
+        return;
+      }
       setBlocked(true);
       armed = true;
       events.forEach((ev) => window.addEventListener(ev, onGesture, true));
@@ -144,7 +147,16 @@ export default function WelcomeIntro({ open, onClose }) {
     };
   }, [open, dismiss]);
 
+  // While sound is still blocked, pressing the speaker button only starts it (the gesture listener does that);
+  // it must not mute the sound in the same click.
+  const startPress = useRef(false);
+  const notePress = () => { startPress.current = !started; };
+
   const toggleMute = () => {
+    if (startPress.current) {
+      startPress.current = false;
+      return;
+    }
     setMuted((m) => {
       setWelcomeMuted(!m);
       return !m;
@@ -165,7 +177,7 @@ export default function WelcomeIntro({ open, onClose }) {
           role="dialog"
           aria-modal="true"
           aria-label="Welcome to SkyTeck World"
-          className="fixed inset-0 z-100 overflow-hidden bg-[#050914]/72 backdrop-blur-[3px]"
+          className="theme-dark fixed inset-0 z-100 overflow-hidden bg-[#050914]/72 backdrop-blur-[3px]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: reduce ? 0.15 : 0.5 } }}
           exit={{ opacity: 0, transition: { duration: reduce ? 0.15 : 0.6, ease: [0.4, 0, 0.2, 1] } }}
@@ -229,10 +241,12 @@ export default function WelcomeIntro({ open, onClose }) {
                       <button
                         type="button"
                         onClick={toggleMute}
-                        aria-label={muted ? 'Unmute welcome sound' : 'Mute welcome sound'}
+                        onPointerDown={notePress}
+                        onKeyDown={notePress}
+                        aria-label={blocked ? 'Play welcome sound' : muted ? 'Unmute welcome sound' : 'Mute welcome sound'}
                         className="rounded-full border border-white/15 bg-white/5 p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                       >
-                        {muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
+                        {muted || blocked ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
                       </button>
                       <button
                         type="button"
@@ -297,11 +311,12 @@ export default function WelcomeIntro({ open, onClose }) {
                       className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-linear-to-r from-blue-600 to-blue-500 px-8 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-white shadow-[0_0_40px_-6px_rgba(37,99,235,0.9)] transition-all duration-300 hover:scale-[1.04] hover:shadow-[0_0_60px_-4px_rgba(59,130,246,1)] focus-visible:outline-white"
                     >
                       <span aria-hidden="true" className="welcome-shine absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-white/30" />
-                      <span className="relative">LET&apos;S EXPLORE</span>
+                      <span className="relative">{blocked ? 'TAP TO ENTER' : 'LET\u2019S EXPLORE'}</span>
+                      {blocked && <Volume2 size={18} aria-hidden="true" className="relative" />}
                       <ArrowRight size={18} aria-hidden="true" className="relative transition-transform duration-300 group-hover:translate-x-1" />
                     </button>
                     {blocked && !muted && (
-                      <p className="text-xs text-blue-100/60" role="status">Tap anywhere or press Let&apos;s Explore to start the welcome sound.</p>
+                      <p className="text-xs text-blue-100/60" role="status">Tap anywhere to hear the welcome message.</p>
                     )}
                   </motion.div>
 
@@ -313,7 +328,7 @@ export default function WelcomeIntro({ open, onClose }) {
                     </div>
                   </div>
                   <div aria-hidden="true" className="-mx-5 h-0.5 bg-blue-950 sm:-mx-10">
-                    <div className="countdown h-full bg-linear-to-r from-blue-500 to-green-400" />
+                    {started && <div className="countdown h-full bg-linear-to-r from-blue-500 to-green-400" />}
                   </div>
                 </div>
               </motion.div>

@@ -8,13 +8,13 @@ export default function Portfolio() {
   return (
     <>
       <Seo
-        title="Portfolio"
+        title="Our Work"
         description="Projects by SkyTech: music platforms, online stores and company websites. See the features, tech and live sites."
         path="/portfolio"
       />
       <Section className="pb-10 sm:pb-12">
         <SectionHeading
-          eyebrow="Portfolio"
+          eyebrow="Our Work"
           title="Our work"
           text="Real products for real businesses, from music platforms to online stores."
         />

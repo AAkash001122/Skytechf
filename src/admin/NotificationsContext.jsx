@@ -15,6 +15,9 @@ export function NotificationsProvider({ enabled = true, children }) {
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState([]);
   const [toast, setToast] = useState(null);
+  const [online, setOnline] = useState(0);
+  const [visitAlert, setVisitAlert] = useState(null);
+  const lastVisit = useRef(undefined); // undefined until the first fetch, so an old visit does not alert
   const seen = useRef(null); // ids already known; null until the first fetch so old unread messages do not toast
 
   const refresh = useCallback(async () => {
@@ -22,6 +25,19 @@ export function NotificationsProvider({ enabled = true, children }) {
       const d = await api('/notifications');
       setUnread(d.unread);
       setItems(d.items);
+      setOnline(d.online ?? 0);
+      const visit = d.lastVisit;
+      if (lastVisit.current !== undefined && visit && visit._id !== lastVisit.current) {
+        const alert = {
+          title: visit.firstVisit ? 'New visitor on your website' : 'A visitor came back',
+          text: `${visit.path} · ${visit.device}, ${visit.browser} · ${visit.source}`,
+        };
+        setVisitAlert(alert);
+        if (document.hidden && window.Notification?.permission === 'granted') {
+          new window.Notification(alert.title, { body: alert.text, tag: 'skytech-visit' });
+        }
+      }
+      lastVisit.current = visit?._id ?? null;
       if (seen.current) {
         const fresh = d.items.filter((i) => !seen.current.has(i._id));
         if (fresh.length) setToast(fresh[0]);
@@ -36,10 +52,13 @@ export function NotificationsProvider({ enabled = true, children }) {
       setUnread(0);
       setItems([]);
       setToast(null);
+      lastVisit.current = undefined;
+      setOnline(0);
+      setVisitAlert(null);
       return undefined;
     }
     refresh();
-    const timer = setInterval(() => { if (!document.hidden) refresh(); }, POLL_MS);
+    const timer = setInterval(() => { if (!document.hidden || window.Notification?.permission === 'granted') refresh(); }, POLL_MS);
     const onVisible = () => { if (!document.hidden) refresh(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
@@ -54,6 +73,15 @@ export function NotificationsProvider({ enabled = true, children }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const value = useMemo(() => ({ unread, items, toast, dismissToast: () => setToast(null), refresh }), [unread, items, toast, refresh]);
+  useEffect(() => {
+    if (!visitAlert) return undefined;
+    const t = setTimeout(() => setVisitAlert(null), 7000);
+    return () => clearTimeout(t);
+  }, [visitAlert]);
+
+  const value = useMemo(
+    () => ({ unread, items, toast, dismissToast: () => setToast(null), refresh, online, visitAlert, dismissVisit: () => setVisitAlert(null) }),
+    [unread, items, toast, refresh, online, visitAlert],
+  );
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

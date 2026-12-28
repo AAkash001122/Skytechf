@@ -50,7 +50,7 @@ export default function Terminal({ title, lines, rows = 8, animate = true, class
   return (
     <div
       aria-hidden="true"
-      className={`overflow-hidden rounded-xl border border-blue-400/30 bg-[#06102A]/80 font-mono text-[11px] leading-5 shadow-[0_0_30px_-8px_rgba(37,99,235,0.7)] backdrop-blur-md ${className}`}
+      className={`theme-dark overflow-hidden rounded-xl border border-blue-400/30 bg-[#06102A]/80 font-mono text-[11px] leading-5 shadow-[0_0_30px_-8px_rgba(37,99,235,0.7)] backdrop-blur-md ${className}`}
     >
       <div className="flex items-center gap-1.5 border-b border-blue-400/20 bg-blue-500/10 px-3 py-1.5">
         <span className="size-2 rounded-full bg-red-400/80" />

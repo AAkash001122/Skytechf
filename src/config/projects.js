@@ -35,7 +35,7 @@ export const projects = [
     slug: 'tuneraaga',
     name: 'TuneRaaga',
     category: 'Music streaming platform',
-    liveUrl: 'https://tuneraaga.com',
+    liveUrl: 'https://www.tuneraaga.com',
     image: '/projects/tuneraaga.webp',
     summary: 'A music streaming website to browse and play songs.',
     features: [

@@ -6,9 +6,13 @@ import AiChat from './chat/AiChat';
 import AmbientBackground from './AmbientBackground';
 import ScrollProgress from './ScrollProgress';
 import WelcomeIntro from './welcome/WelcomeIntro';
+import useTheme from '../hooks/useTheme';
+import useVisitorTracking from '../hooks/useVisitorTracking';
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const [theme, toggleTheme] = useTheme();
+  useVisitorTracking();
   // Overlay on the existing homepage only. Layout stays mounted across route changes, so it shows once per page load.
   const [intro, setIntro] = useState(pathname === '/');
   const closeIntro = useCallback(() => setIntro(false), []);
@@ -27,7 +31,7 @@ export default function Layout() {
       </a>
       <AmbientBackground />
       <ScrollProgress />
-      <Navbar />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
       <main id="main"><Outlet /></main>
       <Footer />
       <AiChat />
