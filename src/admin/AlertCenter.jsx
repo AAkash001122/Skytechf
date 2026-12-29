@@ -33,7 +33,7 @@ export default function AlertCenter() {
   const toggle = () => {
     if (!open) {
       setHighlight(seenAt);
-      setTab(unseenVisits || !unread ? 'visitors' : 'messages');
+      setTab('visitors');
       markVisitsSeen();
     }
     setOpen(!open);
@@ -122,7 +122,7 @@ export default function AlertCenter() {
                   </button>
                 </li>
               ))}
-              {(tab === 'visitors' ? visits : items).length === 0 && <li className="px-4 py-10 text-center text-sm text-muted">You are all caught up.</li>}
+              {(tab === 'visitors' ? visits : items).length === 0 && <li className="px-4 py-10 text-center text-sm text-muted">{tab === 'visitors' ? 'No visitor alerts yet.' : 'You are all caught up.'}</li>}
             </ul>
 
             <button type="button" onClick={() => go(tab === 'visitors' ? '/admin/activity' : '/admin/messages')} className="w-full border-t border-line py-3 text-sm font-semibold text-primary hover:bg-primary/5">
