@@ -55,102 +55,112 @@ export default function CustomCursor() {
       sparks.push({ x, y, vx: Math.cos(way) * speed, vy: Math.sin(way) * speed, size, life: 1, bit: Math.random() < 0.5 ? '0' : '1' });
     };
 
-    // The signature cursor: binary particles, a circuit link, and the name typed into a HUD panel like a code tag.
+    // The signature cursor: a small terminal window that follows the arrow, with code rain behind it.
     const signature = (now) => {
       const clock = calm ? 0 : now;
+      const mono = (size, weight = 700) => `${weight} ${size}px Consolas, Menlo, monospace`;
       sparks = sparks.filter((s) => s.life > 0);
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'center';
       ctx.shadowBlur = 8;
       sparks.forEach((s) => {
-        Object.assign(s, { x: s.x + s.vx, y: s.y + s.vy, life: s.life - 0.025 });
-        ctx.globalAlpha = Math.max(0, s.life);
-        ctx.font = `700 ${8 + s.size * 2}px Consolas, Menlo, monospace`;
-        ctx.fillText(s.bit, s.x, s.y);
+        Object.assign(s, { x: s.x + s.vx, y: s.y + s.vy, life: s.life - (s.text ? 0.016 : 0.025) });
+        ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 1.4));
+        ctx.font = mono(s.text ? 13 : 8 + s.size * 2);
+        ctx.fillStyle = s.text ? '#4ade80' : color;
+        ctx.fillText(s.text ?? s.bit, s.x, s.y);
       });
       ctx.globalAlpha = 1;
       ctx.textAlign = 'left';
       if (pointer.text) return;
 
-      ctx.font = '700 14px Consolas, Menlo, monospace';
-      const full = ctx.measureText(`<${cursorName} />`).width;
-      const width = full + 30;
-      const height = 36;
-      const cut = 9;
-      const right = follow.x + 30 + width <= window.innerWidth;
-      const x = right ? follow.x + 30 : follow.x - width - 18;
-      const y = follow.y + 30 + height <= window.innerHeight ? follow.y + 30 : follow.y - height - 18;
-
-      // Circuit line from the arrow to the panel, with a pulse of data running along it.
-      const link = [[pointer.x + 8, pointer.y + 14], [pointer.x + (right ? 18 : -10), y + height / 2], [right ? x : x + width, y + height / 2]];
-      ctx.lineWidth = 1.2;
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      link.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      const part = ((clock / 700) % 1) * 2;
-      const from = link[Math.floor(part)];
-      const to = link[Math.floor(part) + 1];
-      circle(from[0] + (to[0] - from[0]) * (part % 1), from[1] + (to[1] - from[1]) * (part % 1), 2.4);
-      ctx.fill();
-      circle(link[2][0], link[2][1], 2.6);
-      ctx.fill();
-
-      // Panel with cut corners.
-      const panel = () => {
+      const letters = [...cursorName];
+      const user = (cursorName.split(' ')[0] || 'dev').toLowerCase();
+      ctx.font = mono(15);
+      const width = Math.max(188, ctx.measureText(`> ${cursorName}_`).width + 30);
+      const height = 66;
+      const x = follow.x + 28 + width <= window.innerWidth ? follow.x + 28 : follow.x - width - 16;
+      const y = follow.y + 28 + height <= window.innerHeight ? follow.y + 28 : follow.y - height - 16;
+      const frameBox = () => {
         ctx.beginPath();
-        [[x + cut, y], [x + width, y], [x + width, y + height - cut], [x + width - cut, y + height], [x, y + height], [x, y + cut]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-        ctx.closePath();
+        ctx.roundRect(x, y, width, height, 7);
       };
+
       ctx.save();
-      panel();
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = 'rgba(5, 9, 20, 0.92)';
+      frameBox();
+      ctx.fillStyle = 'rgba(3, 7, 18, 0.93)';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 20;
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.clip();
-      // Scan line moving down the panel.
+      // Title bar with window buttons.
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.fillRect(x, y, width, 18);
+      ['#ff5f57', '#febc2e', '#28c840'].forEach((dot, i) => {
+        ctx.fillStyle = dot;
+        circle(x + 10 + i * 9, y + 9, 2.8);
+        ctx.fill();
+      });
+      ctx.font = mono(9, 400);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`${user}@skytech: ~`, x + 40, y + 9.5);
+      // Scan line.
       ctx.fillStyle = color;
-      ctx.globalAlpha = 0.16;
-      ctx.fillRect(x, y + ((clock / 22) % height), width, 2);
-      // Loading bar along the bottom.
-      ctx.globalAlpha = 0.9;
-      ctx.fillRect(x, y + height - 2, width * (pointer.hover ? 1 : (clock / 2400) % 1), 2);
+      ctx.globalAlpha = 0.14;
+      ctx.fillRect(x, y + 18 + ((clock / 26) % (height - 18)), width, 2);
+      ctx.globalAlpha = 1;
+
+      // The name is "decrypted": random symbols settle into letters from left to right.
+      const cycle = clock % 6000;
+      const solved = calm ? letters.length : Math.floor(cycle / 90);
+      const noise = '01<>{}[]/#$%&*+=';
+      let left = x + 11;
+      ctx.font = mono(15);
+      ctx.fillStyle = color;
+      ctx.fillText('>', left, y + 33);
+      left += ctx.measureText('> ').width;
+      letters.forEach((letter, i) => {
+        const done = i < solved || letter === ' ';
+        const shown = done ? letter : noise[Math.floor(clock / 60 + i * 7) % noise.length];
+        ctx.fillStyle = done ? '#ffffff' : '#4ade80';
+        ctx.fillText(shown, left, y + 33);
+        left += ctx.measureText(letter).width;
+      });
+      if (Math.floor(clock / 450) % 2 === 0) {
+        ctx.fillStyle = color;
+        ctx.fillRect(left + 2, y + 39, 8, 2);
+      }
+
+      // A command running underneath, and the live pointer position.
+      const commands = ['npm run build', 'git push origin', 'docker up -d', 'ssh deploy@sky'];
+      const turn = Math.floor(clock / 2200) % commands.length;
+      const progress = (clock % 2200) / 2200;
+      ctx.font = mono(9, 400);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillText(pointer.hover ? '$ click() ready' : `$ ${commands[turn]} ${progress > 0.7 ? '✓' : '.'.repeat(1 + (Math.floor(clock / 200) % 3))}`, x + 11, y + 51);
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${Math.round(pointer.x)},${Math.round(pointer.y)}`, x + width - 9, y + 51);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y + height - 3, width * (pointer.hover ? 1 : progress), 3);
       ctx.restore();
 
-      // Faint border, then a bright stretch that travels around it.
-      ctx.lineWidth = 1.2;
-      ctx.globalAlpha = 0.4;
-      panel();
+      // Border with a bright stretch travelling around it.
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.45;
+      frameBox();
       ctx.stroke();
       ctx.globalAlpha = 1;
-      ctx.setLineDash([28, 46]);
-      ctx.lineDashOffset = -clock / 14;
       ctx.lineWidth = 2;
-      panel();
+      ctx.setLineDash([36, 74]);
+      ctx.lineDashOffset = -clock / 12;
+      frameBox();
       ctx.stroke();
-      ctx.setLineDash([]);
 
-      // The name types itself, stays, then starts again.
-      const letters = [...cursorName];
-      const step = Math.floor(clock / 110) % (letters.length + 34);
-      const shown = calm ? letters.length : Math.min(letters.length, step);
-      const typed = letters.slice(0, shown).join('');
-      let left = x + 15;
-      const write = (text, fill) => {
-        ctx.fillStyle = fill;
-        ctx.fillText(text, left, y + height / 2);
-        left += ctx.measureText(text).width;
-      };
-      write('<', color);
-      write(typed, '#ffffff');
-      if (!calm && Math.floor(clock / 400) % 2 === 0) ctx.fillRect(left + 1, y + height / 2 - 8, 2, 16);
-      write(' />', color);
-
-      // Rotating dashed reticle and the arrow itself, on top.
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
+      // Rotating reticle and the arrow, on top.
       ctx.lineWidth = 1.4;
       ctx.setLineDash([6, 7]);
       ctx.lineDashOffset = clock / 45;
@@ -167,6 +177,7 @@ export default function CustomCursor() {
       [[0, 0], [0, 19], [5, 14.5], [9, 22], [12.5, 20], [8.8, 13], [15, 12.5]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
       ctx.closePath();
       ctx.shadowBlur = 14;
+      ctx.fillStyle = color;
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.strokeStyle = '#ffffff';
@@ -260,7 +271,7 @@ export default function CustomCursor() {
       if (e.pointerType === 'touch') return;
       if (!pointer.seen) Object.assign(follow, { x: e.clientX, y: e.clientY, size: 1 });
       Object.assign(pointer, { x: e.clientX, y: e.clientY, seen: true });
-      if (style === 'name' && !calm && sparks.length < 40 && Math.random() < 0.35) spark(e.clientX, e.clientY, 0.6, 2.2);
+      if (style === 'name' && !calm && sparks.length < 46 && Math.random() < 0.45) sparks.push({ x: e.clientX - 14 + Math.random() * 28, y: e.clientY + 6, vx: 0, vy: 1 + Math.random() * 1.6, size: 1.6, life: 0.85, bit: '01{}<>;/='[Math.floor(Math.random() * 9)] });
       pointer.hover = Boolean(e.target.closest?.(CLICKABLE));
       pointer.text = Boolean(e.target.closest?.(TEXT_FIELD));
       movedAt = performance.now();
@@ -274,6 +285,7 @@ export default function CustomCursor() {
     const hold = press(true);
     const onDown = (e) => {
       if (style === 'name' && !calm && e.pointerType !== 'touch') for (let i = 0; i < 18; i += 1) spark(e.clientX, e.clientY, 1.5 + Math.random() * 2.5, 3);
+      if (style === 'name' && !calm && e.pointerType !== 'touch') sparks.push({ x: e.clientX, y: e.clientY - 18, vx: 0, vy: -0.9, size: 0, life: 1, text: '✓ deployed' });
       hold();
     };
     const onUp = press(false);
