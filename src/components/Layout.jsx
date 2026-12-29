@@ -7,11 +7,15 @@ import AmbientBackground from './AmbientBackground';
 import ScrollProgress from './ScrollProgress';
 import WelcomeIntro from './welcome/WelcomeIntro';
 import useTheme from '../hooks/useTheme';
+import { usePalette } from '../theme/PaletteContext';
 import useVisitorTracking from '../hooks/useVisitorTracking';
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const [theme, toggleTheme] = useTheme();
+  const { palette } = usePalette();
+  // The light/dark button belongs to the default colours; an admin-chosen colour theme defines its own background.
+  const custom = palette !== 'default';
+  const [theme, toggleTheme] = useTheme(!custom);
   useVisitorTracking();
   // Overlay on the existing homepage only. Layout stays mounted across route changes, so it shows once per page load.
   const [intro, setIntro] = useState(pathname === '/');
@@ -31,7 +35,7 @@ export default function Layout() {
       </a>
       <AmbientBackground />
       <ScrollProgress />
-      <Navbar theme={theme} onToggleTheme={toggleTheme} />
+      <Navbar theme={theme} onToggleTheme={custom ? null : toggleTheme} />
       <main id="main"><Outlet /></main>
       <Footer />
       <AiChat />

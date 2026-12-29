@@ -87,7 +87,7 @@ export default function Navbar({ theme, onToggleTheme }) {
         </ul>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} />}
           <Link
             to="/contact"
             className="group hidden items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-bg transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_28px_-4px] hover:shadow-primary active:scale-95 md:inline-flex lg:px-5"
@@ -145,6 +145,7 @@ export default function Navbar({ theme, onToggleTheme }) {
                 </motion.li>
               ))}
             </ul>
+            {onToggleTheme && <ThemeToggle menu theme={theme} onToggle={onToggleTheme} />}
             <Link
               to="/contact"
               className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-bg transition-transform active:scale-95"

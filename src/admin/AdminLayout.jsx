@@ -19,6 +19,7 @@ import {
   LogOut,
   Menu,
   Music,
+  Palette,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
@@ -101,6 +102,7 @@ const navGroups = [
   {
     title: "Settings",
     items: [
+      { to: "/admin/colors", label: "Change color", icon: Palette },
       { to: "/admin/audio", label: "Music Management", icon: Music },
       {
         to: "/admin/change-password",
@@ -439,7 +441,7 @@ function Shell() {
   return (
     <div className="relative min-h-screen bg-bg">
       <AdminBackdrop />
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 overflow-y-auto border-r border-line bg-[#0A1122] lg:block">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 overflow-y-auto border-r border-line bg-[#0A1122] lg:block admin-side">
         <Sidebar />
       </aside>
 
@@ -454,7 +456,7 @@ function Shell() {
               onClick={() => setDrawer(false)}
             />
             <motion.aside
-              className="absolute inset-y-0 left-0 w-72 border-r border-line bg-surface"
+              className="absolute inset-y-0 left-0 w-72 border-r border-line bg-surface admin-side"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}

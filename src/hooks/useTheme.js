@@ -11,10 +11,11 @@ const saved = () => {
 };
 
 /** Light/dark theme for the public site. The attribute is removed on unmount, so the admin panel stays dark. */
-export default function useTheme() {
+export default function useTheme(enabled = true) {
   const [theme, setTheme] = useState(saved);
 
   useLayoutEffect(() => {
+    if (!enabled) return undefined;
     document.documentElement.dataset.theme = theme;
     try {
       localStorage.setItem(KEY, theme);
@@ -22,7 +23,7 @@ export default function useTheme() {
       // Storage blocked: the choice lasts until reload.
     }
     return () => delete document.documentElement.dataset.theme;
-  }, [theme]);
+  }, [theme, enabled]);
 
   return [theme, () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))];
 }

@@ -95,7 +95,7 @@ export function Donut({ unread, replied, total }) {
           offset += len;
           return el;
         })}
-        <text x="70" y="68" textAnchor="middle" fontSize="24" fontWeight="700" fill="#F8FAFC">{total}</text>
+        <text x="70" y="68" textAnchor="middle" fontSize="24" fontWeight="700" fill="var(--color-ink)">{total}</text>
         <text x="70" y="84" textAnchor="middle" fontSize="9" fill="rgba(148,163,184,.9)">messages</text>
       </svg>
       <ul className="space-y-2 text-sm">

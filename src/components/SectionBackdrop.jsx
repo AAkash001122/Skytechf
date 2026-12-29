@@ -97,7 +97,7 @@ function GridFloor({ className = '' }) {
       <div className="absolute inset-0 origin-bottom" style={{ transform: 'rotateX(58deg)' }}>
         <div
           className="grid-slide absolute inset-x-0 -top-14 bottom-0"
-          style={{ backgroundImage: 'linear-gradient(rgba(59,130,246,.38) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,.38) 1px, transparent 1px)', backgroundSize: '56px 56px' }}
+          style={{ backgroundImage: 'linear-gradient(var(--grid-line, rgba(59,130,246,.38)) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line, rgba(59,130,246,.38)) 1px, transparent 1px)', backgroundSize: '56px 56px' }}
         />
       </div>
     </div>

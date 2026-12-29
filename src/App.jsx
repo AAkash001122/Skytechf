@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
+import { PaletteProvider } from './theme/PaletteContext';
 import { AuthProvider, useAuth } from './admin/AuthContext';
 import { NotificationsProvider } from './admin/NotificationsContext';
 
@@ -19,6 +20,7 @@ const ChangePassword = lazy(() => import('./admin/ChangePassword'));
 const AudioSettings = lazy(() => import('./admin/AudioSettings'));
 const Dashboard = lazy(() => import('./admin/Dashboard'));
 const Activity = lazy(() => import('./admin/Activity'));
+const ColorTheme = lazy(() => import('./admin/ColorTheme'));
 const Messages = lazy(() => import('./admin/Messages'));
 const MessageDetail = lazy(() => import('./admin/MessageDetail'));
 
@@ -30,6 +32,7 @@ function NotificationsGate({ children }) {
 
 export default function App() {
   return (
+    <PaletteProvider>
     <AuthProvider>
     <NotificationsGate>
     <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
@@ -52,6 +55,7 @@ export default function App() {
             <Route path="change-password" element={<ChangePassword />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="activity" element={<Activity />} />
+            <Route path="colors" element={<ColorTheme />} />
             <Route path="audio" element={<AudioSettings />} />
             <Route path="messages" element={<Messages />} />
             <Route path="messages/:id" element={<MessageDetail />} />
@@ -61,5 +65,6 @@ export default function App() {
     </Suspense>
     </NotificationsGate>
     </AuthProvider>
+    </PaletteProvider>
   );
 }

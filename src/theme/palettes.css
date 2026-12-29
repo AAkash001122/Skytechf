@@ -1,0 +1,102 @@
+/* Admin-selected colour themes (set as data-palette on <html> by hooks/usePalette.js). */
+:root[data-palette='ocean'] {
+  color-scheme: light;
+  --color-bg: #FFFFFF;
+  --color-surface: #F5F8FF;
+  --color-line: #D6DEF0;
+  --color-ink: #0F172A;
+  --color-muted: #475569;
+  --color-primary: #F97316;
+  --color-primary-text: #1D4ED8;
+  --color-accent: #F97316;
+  --color-accent-text: #1E3A8A;
+  --color-blue: #1E3A8A;
+  --color-success: #047857;
+}
+:root[data-palette='teal'] {
+  color-scheme: light;
+  --color-bg: #F1F5F9;
+  --color-surface: #FFFFFF;
+  --color-line: #D3DCE6;
+  --color-ink: #0F172A;
+  --color-muted: #475569;
+  --color-primary: #14B8A6;
+  --color-primary-text: #0F766E;
+  --color-accent: #14B8A6;
+  --color-accent-text: #0F766E;
+  --color-blue: #0F766E;
+  --color-success: #047857;
+}
+:root[data-palette='gold'] {
+  color-scheme: dark;
+  --color-bg: #111111;
+  --color-surface: #1A1A1A;
+  --color-line: #33302A;
+  --color-ink: #FFFFFF;
+  --color-muted: #B8B5AD;
+  --color-primary: #D4AF37;
+  --color-primary-text: #E6C65C;
+  --color-accent: #B8962E;
+  --color-accent-text: #D4AF37;
+  --color-blue: #8A6D1D;
+  --color-success: #34D399;
+  --grid-line: rgba(212, 175, 55, 0.3);
+  /* Tailwind blue-* classes used by decorations */
+  --color-blue-100: #FBF3D9;
+  --color-blue-200: #F3E2A9;
+  --color-blue-300: #E6C65C;
+  --color-blue-400: #D4AF37;
+  --color-blue-500: #B8962E;
+  --color-blue-600: #8A6D1D;
+}
+
+/* Dark blocks (call-to-action, welcome popup, terminals) follow the chosen accent too. */
+[data-palette='ocean'] .theme-dark { --color-primary: #F97316; --color-primary-text: #FDBA74; --color-accent: #F97316; --color-accent-text: #FDBA74; }
+[data-palette='teal'] .theme-dark { --color-primary: #14B8A6; --color-primary-text: #5EEAD4; --color-accent: #14B8A6; --color-accent-text: #5EEAD4; }
+[data-palette='gold'] .theme-dark { --color-bg: #111111; --color-surface: #1A1A1A; --color-line: #33302A; --color-primary: #D4AF37; --color-primary-text: #E6C65C; --color-accent: #B8962E; --color-accent-text: #D4AF37; }
+
+/* Coloured header for the two light themes */
+[data-palette='ocean'] header nav,
+[data-palette='ocean'] #mobile-menu { --color-bg: #1E3A8A; --color-ink: #FFFFFF; --color-muted: #DBE4FF; background-color: #1E3A8A; color: #FFFFFF; }
+[data-palette='teal'] header nav,
+[data-palette='teal'] #mobile-menu { --color-bg: #0F172A; --color-ink: #FFFFFF; --color-muted: #CBD5E1; background-color: #0F172A; color: #FFFFFF; }
+
+[data-palette='ocean'] main :is(h1, h2, h3):not(.theme-dark *) { color: #1E3A8A; }
+
+/* Dark button text keeps orange and teal buttons readable (white on them is too faint). */
+[data-palette='ocean'] .bg-primary,
+[data-palette='teal'] .bg-primary { color: #0F172A; }
+
+/* Decorative SVG lines and dots that use fixed blue values */
+[data-palette='gold'] [stroke^='rgba(59,130,246'],
+[data-palette='gold'] [stroke^='rgba(96,165,250'] { stroke: rgba(212, 175, 55, 0.4); }
+[data-palette='gold'] [fill='#93C5FD'],
+[data-palette='gold'] [fill='#60A5FA'] { fill: #D4AF37; }
+
+/* ---------- Admin panel ---------- */
+/* Sidebar follows the header colour of each theme. */
+[data-palette='ocean'] .admin-side { --color-bg: #1E3A8A; --color-surface: #1E3A8A; --color-line: #3B55A0; --color-ink: #FFFFFF; --color-muted: #DBE4FF; background-color: #1E3A8A; color: #FFFFFF; }
+[data-palette='teal'] .admin-side { --color-bg: #0F172A; --color-surface: #0F172A; --color-line: #26324A; --color-ink: #FFFFFF; --color-muted: #CBD5E1; background-color: #0F172A; color: #FFFFFF; }
+[data-palette='gold'] .admin-side { background-color: #0B0B0B; }
+
+/* Dashboard welcome banner */
+[data-palette='ocean'] .admin-hero { background-image: linear-gradient(135deg, #1E3A8A, #172554); }
+[data-palette='teal'] .admin-hero { background-image: linear-gradient(135deg, #0F172A, #134E4A); }
+[data-palette='gold'] .admin-hero { background-image: linear-gradient(135deg, #1F1A0C, #111111); }
+
+[data-palette='ocean'] .admin-main h1:not(.theme-dark *) { background-image: none; color: #1E3A8A; }
+[data-palette='teal'] .admin-main h1:not(.theme-dark *) { background-image: none; color: #0F172A; }
+[data-palette='gold'] .admin-main h1 { background-image: linear-gradient(90deg, #FFFFFF 55%, #E6C65C); }
+
+[data-palette='ocean'] .neon-text,
+[data-palette='teal'] .neon-text { background-image: none; color: var(--color-blue); filter: none; }
+[data-palette='gold'] .neon-text { background-image: linear-gradient(90deg, #D4AF37, #FBF3D9 45%, #D4AF37); filter: none; }
+
+/* Faint white fills and pale red text are invisible on light backgrounds. */
+:is([data-palette='ocean'], [data-palette='teal']) .admin-main :is(.bg-white\/6, .bg-white\/8, .bg-white\/10):not(.theme-dark *) { background-color: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+:is([data-palette='ocean'], [data-palette='teal']) :is(.text-red-300, .hover\:text-red-300:hover) { color: #B91C1C; }
+
+/* Dashboard chart */
+[data-palette] stop[stop-color='#60A5FA'] { stop-color: var(--color-primary); }
+[data-palette] stop[stop-color='#2563EB'] { stop-color: var(--color-blue); }
+[data-palette] .admin-main [class~='bg-[#0A1122]'] { background-color: var(--color-surface); }
