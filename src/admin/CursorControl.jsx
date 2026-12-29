@@ -16,7 +16,7 @@ function Preview({ id, label }) {
       {id === 'comet' && [5, 4, 3, 2, 1].map((n) => (
         <motion.span key={n} className="absolute rounded-full bg-primary" style={{ width: 14 - n * 2, height: 14 - n * 2, opacity: 0.8 - n * 0.13 }} animate={path} transition={{ ...loop, delay: n * 0.08 }} />
       ))}
-      <motion.span className="absolute flex items-center justify-center" animate={id === 'name' ? { x: [-66, -58, -66], y: [-32, -28, -32] } : path} transition={loop}>
+      <motion.span className="absolute flex items-center justify-center" animate={id === 'name' ? { x: [-40, -32, -40], y: [-18, -14, -18] } : path} transition={loop}>
         {id === 'default' && <MousePointer2 size={28} className="fill-ink text-ink" />}
         {id === 'ring' && (
           <>
@@ -32,19 +32,14 @@ function Preview({ id, label }) {
         )}
         {id === 'name' && (
           <span className="relative block">
-            <motion.span className="absolute -left-2 -top-1 size-9 rounded-full border border-dashed border-primary" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
-            <MousePointer2 size={22} className="relative fill-primary text-white drop-shadow-[0_0_8px_var(--color-primary)]" />
-            <span className="absolute left-5 top-5 block w-36 overflow-hidden rounded-md border border-primary/60 bg-[#030712] text-left font-mono shadow-[0_0_18px_var(--color-primary)]">
-              <span className="flex items-center gap-1 bg-slate-400/15 px-2 py-1">
-                {['#ff5f57', '#febc2e', '#28c840'].map((c) => <span key={c} className="size-1.5 rounded-full" style={{ backgroundColor: c }} />)}
-                <span className="ml-1 text-[8px] text-slate-400">skytech: ~</span>
-              </span>
-              <span className="block whitespace-nowrap px-2 pt-1 text-xs font-bold text-white">
-                <span className="text-primary">&gt; </span>{label}
-                <motion.span className="ml-0.5 inline-block h-0.5 w-2 bg-primary" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
-              </span>
-              <span className="block px-2 pb-1.5 text-[8px] text-green-400">$ git push ✓</span>
-              <motion.span className="block h-0.5 bg-primary" animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }} />
+            <motion.span className="absolute -left-1.5 -top-1 size-7 rounded-full border border-dashed border-primary/70" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
+            <MousePointer2 size={18} className="relative fill-primary text-white drop-shadow-[0_0_6px_var(--color-primary)]" />
+            <span className="absolute left-4 top-5 flex items-center gap-1 overflow-hidden whitespace-nowrap rounded border border-primary/60 bg-[#030712] px-2 py-1 font-mono text-[11px] font-bold text-white shadow-[0_0_10px_var(--color-primary)]">
+              <motion.span className="size-1 rounded-full bg-green-400" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
+              <span className="text-primary">&gt;</span>
+              {label}
+              <motion.span className="inline-block h-0.5 w-1.5 self-end bg-primary" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+              <motion.span className="absolute bottom-0 left-0 h-px bg-primary" animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }} />
             </span>
           </span>
         )}
