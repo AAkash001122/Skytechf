@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity as Pulse, ArrowDownRight, ArrowUpRight, Bell, ChevronDown, Clock, Download, Eye, LogOut as Bounce,
-  Monitor, MousePointerClick, RefreshCw, Smartphone, Tablet, Trash2, Users,
+  ChevronRight, Monitor, MousePointerClick, RefreshCw, Smartphone, Tablet, Trash2, Users,
 } from 'lucide-react';
 import { api } from './api';
 import { AreaChart, CountUp, HourBars } from './ActivityCharts';
 import { countsThisBrowser, excludeThisBrowser, setCountThisBrowser } from '../analytics/track';
-import { btnDanger, btnGhost, cardClass, ConfirmDialog, fmtDate, Skeleton, timeAgo } from './ui';
+import { btnDanger, btnGhost, cardClass, ConfirmDialog, fmtDate, Modal, Skeleton, timeAgo } from './ui';
 
 const REFRESH_MS = 10000;
 const RANGES = [{ days: 1, label: 'Today' }, { days: 7, label: '7 days' }, { days: 14, label: '14 days' }, { days: 30, label: '30 days' }];
@@ -34,12 +34,12 @@ function Segmented({ options, value, onChange, id, label }) {
   );
 }
 
-function Stat({ index, label, icon: Icon, value, previous, format, lowerIsBetter }) {
+function Stat({ index, label, icon: Icon, value, previous, format, lowerIsBetter, onOpen }) {
   const change = previous ? Math.round(((value - previous) / previous) * 100) : null;
   const good = change !== null && (lowerIsBetter ? change <= 0 : change >= 0);
   const Trend = change >= 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <motion.div {...rise(index)} whileHover={{ y: -4 }} className={`${cardClass} group relative overflow-hidden p-5`}>
+    <motion.button type="button" onClick={onOpen} aria-haspopup="dialog" {...rise(index)} whileHover={{ y: -4 }} whileTap={{ scale: 0.97 }} className={`${cardClass} group relative w-full cursor-pointer overflow-hidden p-5 text-left hover:border-primary/60`}>
       <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 size-24 rounded-full opacity-20 transition-all duration-300 group-hover:scale-150 group-hover:opacity-35" style={{ background: 'radial-gradient(closest-side, var(--color-primary), transparent)' }} />
       <div className="relative flex items-center justify-between">
         <p className="text-sm text-muted">{label}</p>
@@ -49,7 +49,8 @@ function Stat({ index, label, icon: Icon, value, previous, format, lowerIsBetter
       <p className={`relative mt-1 flex items-center gap-1 text-xs ${change === null ? 'text-muted' : good ? 'text-success' : 'text-primary-text'}`}>
         {change === null ? 'No earlier data' : <><Trend size={13} aria-hidden="true" /> {Math.abs(change)}% vs before</>}
       </p>
-    </motion.div>
+      <p className="relative mt-3 flex items-center gap-1 text-[11px] font-semibold text-primary">View details <ChevronRight size={12} aria-hidden="true" className="transition-transform group-hover:translate-x-1" /></p>
+    </motion.button>
   );
 }
 
@@ -89,7 +90,7 @@ function RankList({ title, rows, name = (l) => l, detail, index }) {
   );
 }
 
-function LivePanel({ visits }) {
+function LivePanel({ visits, onPick }) {
   return (
     <motion.section {...rise(5)} className={`${cardClass} flex flex-col overflow-hidden`}>
       <div className="flex items-center justify-between border-b border-line px-5 py-4">
@@ -106,13 +107,15 @@ function LivePanel({ visits }) {
               const Icon = deviceIcon[v.device] ?? Monitor;
               const page = v.pages.at(-1);
               return (
-                <motion.li key={v._id} layout initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="flex items-center gap-3 border-b border-line px-5 py-3 last:border-0">
+                <motion.li key={v._id} layout initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="border-b border-line last:border-0">
+                  <button type="button" onClick={() => onPick(v)} aria-haspopup="dialog" className="flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-primary/5">
                   <span className="rounded-xl bg-success/10 p-2 text-success"><Icon size={16} aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">Viewing {pageName(page?.path ?? '/')}</span>
                     <span className="block truncate text-xs text-muted">{v.deviceName || v.device} · {v.ip || `#${v.visitor}`} · {region(v.timezone) || v.source}</span>
                   </span>
                   <span className="shrink-0 text-xs tabular-nums text-muted">{duration(page?.seconds ?? 0)}</span>
+                  </button>
                 </motion.li>
               );
             })}
@@ -123,8 +126,8 @@ function LivePanel({ visits }) {
   );
 }
 
-function VisitRow({ visit }) {
-  const [open, setOpen] = useState(false);
+function VisitRow({ visit, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   const Icon = deviceIcon[visit.device] ?? Monitor;
   const steps = [...visit.pages.map((p) => ({ ...p, text: `Opened ${pageName(p.path)}` })), ...visit.actions.map((a) => ({ at: a.at, text: a.name, action: true }))]
     .sort((a, b) => new Date(a.at) - new Date(b.at));
@@ -174,6 +177,64 @@ function VisitRow({ visit }) {
   );
 }
 
+const secondsOf = (v) => v.pages.reduce((sum, p) => sum + (p.seconds ?? 0), 0);
+
+// What each card shows in its popup: the matching visits and, where useful, a breakdown.
+const CARDS = {
+  visitors: { title: 'Visitors', total: 'visitors', about: 'Different people who opened your website.', lists: [['Where they came from', 'sources'], ['Devices', 'devices']] },
+  views: { title: 'Page views', total: 'views', about: 'Every page opened, by all visitors together.', lists: [['Most viewed pages', 'pages']] },
+  time: { title: 'Average time on site', total: 'avgSeconds', format: duration, about: 'How long a visit lasts. Longest visits are listed first.', sort: (a, b) => secondsOf(b) - secondsOf(a) },
+  bounce: { title: 'Left after one page', total: 'bounceRate', format: (v) => `${v}%`, about: 'Visitors who saw one page, clicked nothing and left.', only: (v) => v.pages.length <= 1 && v.actions.length === 0 },
+  clicks: { title: 'Important clicks', total: 'clicks', about: 'Clicks such as WhatsApp, email or phone.', lists: [['What visitors clicked', 'actions']], only: (v) => v.actions.length > 0 },
+};
+const PAGE_STEP = 25;
+
+/** Start of the selected range in India time, the same way the server counts it. */
+const rangeStart = (days) => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(Date.now());
+  return new Date(`${today}T00:00:00+05:30`).getTime() - (days - 1) * 864e5;
+};
+
+function CardDetail({ kind, data, days }) {
+  const card = CARDS[kind];
+  const format = card.format ?? String;
+  const [visits, setVisits] = useState(null);
+  const [error, setError] = useState('');
+  const [shown, setShown] = useState(PAGE_STEP);
+
+  useEffect(() => {
+    api('/activity/export')
+      .then((d) => {
+        const list = d.visits.filter((v) => new Date(v.startedAt).getTime() >= rangeStart(days) && (!card.only || card.only(v)));
+        setVisits(card.sort ? list.sort(card.sort) : list);
+      })
+      .catch((e) => setError(e.message));
+  }, [card, days]);
+
+  return (
+    <div className="space-y-5">
+      <p className="text-sm text-muted">{card.about}</p>
+      <div className="grid grid-cols-2 gap-3">
+        {[[days === 1 ? 'Today' : `Last ${days} days`, data.totals], ['Before that', data.previous]].map(([label, totals], i) => (
+          <motion.div key={label} {...rise(i)} className="rounded-2xl border border-line bg-primary/5 p-4">
+            <p className="text-xs text-muted">{label}</p>
+            <p className={`mt-1 text-3xl font-bold tabular-nums ${i === 0 ? 'text-primary' : ''}`}>{format(totals[card.total])}</p>
+          </motion.div>
+        ))}
+      </div>
+      {card.lists?.map(([title, key], i) => <RankList key={key} index={i} title={title} rows={data[key]} name={key === 'pages' ? pageName : undefined} />)}
+      <div>
+        <h3 className="mb-2 font-semibold">Visits{visits && ` (${visits.length})`}</h3>
+        {error && <p role="alert" className="text-sm">{error}</p>}
+        {!visits ? (!error && <Skeleton className="h-24 w-full" />) : visits.length === 0 ? <p className="rounded-2xl border border-line py-8 text-center text-sm text-muted">No visits to show.</p> : (
+          <ul className="overflow-hidden rounded-2xl border border-line">{visits.slice(0, shown).map((v) => <VisitRow key={v._id} visit={v} />)}</ul>
+        )}
+        {visits?.length > shown && <button type="button" className={`${btnGhost} mt-3 w-full justify-center`} onClick={() => setShown((n) => n + PAGE_STEP)}>Show more</button>}
+      </div>
+    </div>
+  );
+}
+
 // Text from visitors is quoted, and spreadsheet formulas are defused.
 const cell = (v) => {
   const s = String(v ?? '');
@@ -199,6 +260,8 @@ export default function Activity() {
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [card, setCard] = useState(null);
+  const [picked, setPicked] = useState(null);
   const [countMe, setCountMe] = useState(() => {
     excludeThisBrowser(); // the layout does this too, but only after this first render
     return countsThisBrowser();
@@ -241,6 +304,8 @@ export default function Activity() {
 
   const t = data?.totals;
   const p = data?.previous;
+  // Keep the popup up to date while the visitor is still online.
+  const pickedVisit = data?.live.find((v) => v._id === picked?._id) ?? picked;
 
   return (
     <div className="space-y-6">
@@ -273,11 +338,11 @@ export default function Activity() {
       {!data ? (!error && <Skeleton className="h-96 w-full" />) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <Stat index={0} label="Visitors" icon={Users} value={t.visitors} previous={p.visitors} />
-            <Stat index={1} label="Page views" icon={Eye} value={t.views} previous={p.views} />
-            <Stat index={2} label="Avg. time on site" icon={Clock} value={t.avgSeconds} previous={p.avgSeconds} format={duration} />
-            <Stat index={3} label="Left after one page" icon={Bounce} value={t.bounceRate} previous={p.bounceRate} format={(v) => `${v}%`} lowerIsBetter />
-            <Stat index={4} label="Important clicks" icon={MousePointerClick} value={t.clicks} previous={p.clicks} />
+            <Stat index={0} label="Visitors" onOpen={() => setCard('visitors')} icon={Users} value={t.visitors} previous={p.visitors} />
+            <Stat index={1} label="Page views" onOpen={() => setCard('views')} icon={Eye} value={t.views} previous={p.views} />
+            <Stat index={2} label="Avg. time on site" onOpen={() => setCard('time')} icon={Clock} value={t.avgSeconds} previous={p.avgSeconds} format={duration} />
+            <Stat index={3} label="Left after one page" onOpen={() => setCard('bounce')} icon={Bounce} value={t.bounceRate} previous={p.bounceRate} format={(v) => `${v}%`} lowerIsBetter />
+            <Stat index={4} label="Important clicks" onOpen={() => setCard('clicks')} icon={MousePointerClick} value={t.clicks} previous={p.clicks} />
           </div>
 
           <div className="grid gap-6 xl:grid-cols-[1.8fr_1fr]">
@@ -285,7 +350,7 @@ export default function Activity() {
               <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><Pulse size={18} aria-hidden="true" className="text-primary" /> Visitors {days === 1 ? 'today' : `in the last ${days} days`}</h2>
               <AreaChart data={data.series} label={dayLabel} />
             </motion.section>
-            <LivePanel visits={data.live} />
+            <LivePanel visits={data.live} onPick={setPicked} />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -323,6 +388,13 @@ export default function Activity() {
           </section>
         </>
       )}
+
+      <Modal wide open={Boolean(card && data)} onClose={() => setCard(null)} title={card ? CARDS[card].title : ''}>
+        {card && data && <CardDetail key={card} kind={card} data={data} days={days} />}
+      </Modal>
+      <Modal wide open={Boolean(picked)} onClose={() => setPicked(null)} title="Visitor details">
+        {pickedVisit && <ul className="overflow-hidden rounded-2xl border border-line"><VisitRow key={pickedVisit._id} visit={pickedVisit} defaultOpen /></ul>}
+      </Modal>
 
       <ConfirmDialog open={confirm} title="Clear all visitor data?" text="This permanently deletes every recorded visit. It cannot be undone." confirmLabel="Clear data" onConfirm={clearAll} onClose={() => setConfirm(false)} />
     </div>
