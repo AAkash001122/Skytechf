@@ -23,6 +23,7 @@ import {
   Music,
   Palette,
   MousePointer2,
+  FolderLock,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
@@ -107,6 +108,7 @@ const navGroups = [
     title: "My work",
     items: [
       { to: "/admin/work", label: "Work Hub", icon: Briefcase, work: true },
+      { to: "/admin/vault", label: "My Vault", icon: FolderLock },
       // These open the platform itself in a new tab.
       ...platforms.map((p) => ({ href: p.url, label: p.name, brand: p.icon, id: p.id })),
     ],

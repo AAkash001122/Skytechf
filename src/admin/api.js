@@ -45,6 +45,14 @@ export async function api(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+/** A protected file as a Blob. */
+export async function fetchBlob(path) {
+  const token = getToken();
+  const res = await fetch(`${API_URL}/api/admin${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) throw new ApiError('Could not open the file.', res.status);
+  return res.blob();
+}
+
 /** PUT raw file bytes with upload progress (fetch cannot report upload progress). Resolves with the parsed JSON body. */
 export function uploadFile(path, file, { onProgress } = {}) {
   return new Promise((resolve, reject) => {

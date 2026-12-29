@@ -23,6 +23,7 @@ const Dashboard = lazy(() => import('./admin/Dashboard'));
 const Activity = lazy(() => import('./admin/Activity'));
 const ColorTheme = lazy(() => import('./admin/ColorTheme'));
 const CursorControl = lazy(() => import('./admin/CursorControl'));
+const Vault = lazy(() => import('./admin/Vault'));
 const WorkHub = lazy(() => import('./admin/WorkHub'));
 const Messages = lazy(() => import('./admin/Messages'));
 const MessageDetail = lazy(() => import('./admin/MessageDetail'));
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="activity" element={<Activity />} />
             <Route path="work" element={<WorkHub />} />
+            <Route path="vault" element={<Vault />} />
             <Route path="colors" element={<ColorTheme />} />
             <Route path="cursor" element={<CursorControl />} />
             <Route path="audio" element={<AudioSettings />} />
