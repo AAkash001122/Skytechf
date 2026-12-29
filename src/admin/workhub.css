@@ -1,0 +1,23 @@
+/* Work Hub animations. index.css already switches animation off for reduced-motion users. */
+@keyframes hub-aurora { 0%, 100% { transform: translate3d(-8%, -4%, 0) scale(1); } 50% { transform: translate3d(10%, 8%, 0) scale(1.25); } }
+@keyframes hub-orbit { to { transform: rotate(360deg); } }
+@keyframes hub-orbit-back { to { transform: rotate(-360deg); } }
+@keyframes hub-ring { to { --hub-angle: 360deg; } }
+@keyframes hub-ping { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.6); opacity: 0; } }
+@property --hub-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+.hub-aurora { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.55; animation: hub-aurora 14s ease-in-out infinite; }
+.hub-orbit { animation: hub-orbit var(--d, 24s) linear infinite; }
+.hub-orbit-back { animation: hub-orbit-back var(--d, 24s) linear infinite; }
+.hub-ping { animation: hub-ping 1.8s ease-out infinite; }
+
+/* A light travelling around the card border, in the platform colour. */
+.hub-card {
+  padding: 1.5px;
+  border-radius: 1.5rem;
+  background: conic-gradient(from var(--hub-angle), transparent 0 55%, var(--brand) 75%, #fff 80%, var(--brand) 85%, transparent 100%), var(--color-line);
+  animation: hub-ring 5s linear infinite;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.2s ease-out, box-shadow 0.3s;
+}
+.hub-card:hover { box-shadow: 0 30px 70px -30px var(--brand); }

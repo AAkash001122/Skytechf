@@ -11,7 +11,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "framer-motion";
 import {
   Activity,
+  ArrowUpRight,
   Bell,
+  Briefcase,
   ExternalLink,
   Inbox,
   KeyRound,
@@ -25,6 +27,7 @@ import {
 import { useAuth } from "./AuthContext";
 import { useNotifications } from "./NotificationsContext";
 import { excludeThisBrowser } from "../analytics/track";
+import { platforms } from "../config/workLinks";
 import { timeAgo } from "./ui";
 import Logo from "../components/Logo";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
@@ -100,6 +103,14 @@ const navGroups = [
     ],
   },
   {
+    title: "My work",
+    items: [
+      { to: "/admin/work", label: "Work Hub", icon: Briefcase, work: true },
+      // These open the platform itself in a new tab.
+      ...platforms.map((p) => ({ href: p.url, label: p.name, brand: p.icon, id: p.id })),
+    ],
+  },
+  {
     title: "Settings",
     items: [
       { to: "/admin/colors", label: "Change color", icon: Palette },
@@ -137,7 +148,8 @@ function WelcomeMarquee() {
 }
 
 function Sidebar({ onNavigate }) {
-  const { unread, online } = useNotifications();
+  const { unread, online, workUnread } = useNotifications();
+  const workTotal = workUnread.upwork + workUnread.indeed + workUnread.github;
   const { admin } = useAuth();
   return (
     <div className="flex h-full flex-col">
@@ -154,7 +166,22 @@ function Sidebar({ onNavigate }) {
               {group.title}
             </p>
             <div className="space-y-1">
-              {group.items.map(({ to, label, icon: Icon, badge, live }) => (
+              {group.items.map(({ to, href, label, icon: Icon, brand, badge, live, id, work }) => href ? (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-all duration-200 hover:translate-x-0.5 hover:bg-white/5 hover:text-ink"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={brand.path} /></svg>
+                  <span className="flex-1">{label}</span>
+                  {workUnread[id] > 0 && (
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">{workUnread[id]}</span>
+                  )}
+                  <ArrowUpRight size={14} aria-hidden="true" className="opacity-50 group-hover:opacity-100" />
+                </a>
+              ) : (
                 <NavLink
                   key={to}
                   to={to}
@@ -169,6 +196,9 @@ function Sidebar({ onNavigate }) {
                 >
                   <Icon size={18} aria-hidden="true" />
                   <span className="flex-1">{label}</span>
+                  {work && workTotal > 0 && (
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">{workTotal}</span>
+                  )}
                   {live && online > 0 && (
                     <span className="rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
                       {online} online
@@ -372,7 +402,7 @@ function Toast() {
               className="min-w-0 flex-1 text-left"
               onClick={() => {
                 dismissVisit();
-                navigate("/admin/activity");
+                navigate(visitAlert.to ?? "/admin/activity");
               }}
             >
               <p className="text-sm font-semibold">{visitAlert.title}</p>

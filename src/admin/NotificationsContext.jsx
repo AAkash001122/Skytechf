@@ -18,6 +18,9 @@ export function NotificationsProvider({ enabled = true, children }) {
   const [online, setOnline] = useState(0);
   const [visitAlert, setVisitAlert] = useState(null);
   const lastVisit = useRef(undefined); // undefined until the first fetch, so an old visit does not alert
+  const [github, setGithub] = useState(null); // Work Hub data; null until loaded
+  const [mail, setMail] = useState(null); // Upwork and Indeed alerts
+  const seenMail = useRef(null); // null until the first fetch, so old mail does not pop up
   const seen = useRef(null); // ids already known; null until the first fetch so old unread messages do not toast
 
   const refresh = useCallback(async () => {
@@ -67,6 +70,31 @@ export function NotificationsProvider({ enabled = true, children }) {
     };
   }, [enabled, refresh]);
 
+  // GitHub is polled less often than messages; the server caches it for a minute anyway.
+  useEffect(() => {
+    if (!enabled) {
+      setGithub(null);
+      setMail(null);
+      seenMail.current = null;
+      return undefined;
+    }
+    const load = () => {
+      api('/github').then(setGithub).catch((e) => setGithub((g) => g ?? { failed: e.message }));
+      api('/work-mail')
+        .then((d) => {
+          setMail(d);
+          if (!d.connected) return;
+          const fresh = seenMail.current && d.items.find((m) => m.unread && !seenMail.current.has(m.id));
+          if (fresh) setVisitAlert({ title: `New ${fresh.source === 'upwork' ? 'Upwork' : 'Indeed'} alert`, text: fresh.subject, to: '/admin/work' });
+          seenMail.current = new Set(d.items.map((m) => m.id));
+        })
+        .catch((e) => setMail((m) => m ?? { failed: e.message, items: [] }));
+    };
+    load();
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 60000);
+    return () => clearInterval(timer);
+  }, [enabled]);
+
   useEffect(() => {
     if (!toast) return undefined;
     const t = setTimeout(() => setToast(null), 7000);
@@ -79,9 +107,14 @@ export function NotificationsProvider({ enabled = true, children }) {
     return () => clearTimeout(t);
   }, [visitAlert]);
 
+  const workUnread = useMemo(() => {
+    const count = (source) => mail?.items?.filter((m) => m.source === source && m.unread).length ?? 0;
+    return { upwork: count('upwork'), indeed: count('indeed'), github: github?.notifications?.length ?? 0 };
+  }, [mail, github]);
+
   const value = useMemo(
-    () => ({ unread, items, toast, dismissToast: () => setToast(null), refresh, online, visitAlert, dismissVisit: () => setVisitAlert(null) }),
-    [unread, items, toast, refresh, online, visitAlert],
+    () => ({ unread, items, toast, dismissToast: () => setToast(null), refresh, online, visitAlert, dismissVisit: () => setVisitAlert(null), github, mail, workUnread }),
+    [unread, items, toast, refresh, online, visitAlert, github, mail, workUnread],
   );
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

@@ -21,6 +21,7 @@ const AudioSettings = lazy(() => import('./admin/AudioSettings'));
 const Dashboard = lazy(() => import('./admin/Dashboard'));
 const Activity = lazy(() => import('./admin/Activity'));
 const ColorTheme = lazy(() => import('./admin/ColorTheme'));
+const WorkHub = lazy(() => import('./admin/WorkHub'));
 const Messages = lazy(() => import('./admin/Messages'));
 const MessageDetail = lazy(() => import('./admin/MessageDetail'));
 
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="change-password" element={<ChangePassword />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="activity" element={<Activity />} />
+            <Route path="work" element={<WorkHub />} />
             <Route path="colors" element={<ColorTheme />} />
             <Route path="audio" element={<AudioSettings />} />
             <Route path="messages" element={<Messages />} />
