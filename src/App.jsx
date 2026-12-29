@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
+import CustomCursor from './components/CustomCursor';
 import { PaletteProvider } from './theme/PaletteContext';
 import { AuthProvider, useAuth } from './admin/AuthContext';
 import { NotificationsProvider } from './admin/NotificationsContext';
@@ -21,6 +22,7 @@ const AudioSettings = lazy(() => import('./admin/AudioSettings'));
 const Dashboard = lazy(() => import('./admin/Dashboard'));
 const Activity = lazy(() => import('./admin/Activity'));
 const ColorTheme = lazy(() => import('./admin/ColorTheme'));
+const CursorControl = lazy(() => import('./admin/CursorControl'));
 const WorkHub = lazy(() => import('./admin/WorkHub'));
 const Messages = lazy(() => import('./admin/Messages'));
 const MessageDetail = lazy(() => import('./admin/MessageDetail'));
@@ -34,6 +36,7 @@ function NotificationsGate({ children }) {
 export default function App() {
   return (
     <PaletteProvider>
+    <CustomCursor />
     <AuthProvider>
     <NotificationsGate>
     <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
@@ -58,6 +61,7 @@ export default function App() {
             <Route path="activity" element={<Activity />} />
             <Route path="work" element={<WorkHub />} />
             <Route path="colors" element={<ColorTheme />} />
+            <Route path="cursor" element={<CursorControl />} />
             <Route path="audio" element={<AudioSettings />} />
             <Route path="messages" element={<Messages />} />
             <Route path="messages/:id" element={<MessageDetail />} />

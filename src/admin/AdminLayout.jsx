@@ -22,6 +22,7 @@ import {
   Menu,
   Music,
   Palette,
+  MousePointer2,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
@@ -114,6 +115,7 @@ const navGroups = [
     title: "Settings",
     items: [
       { to: "/admin/colors", label: "Change color", icon: Palette },
+      { to: "/admin/cursor", label: "Cursor control", icon: MousePointer2 },
       { to: "/admin/audio", label: "Music Management", icon: Music },
       {
         to: "/admin/change-password",
