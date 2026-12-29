@@ -52,79 +52,123 @@ export default function CustomCursor() {
 
     const spark = (x, y, speed, size) => {
       const way = Math.random() * Math.PI * 2;
-      sparks.push({ x, y, vx: Math.cos(way) * speed, vy: Math.sin(way) * speed, size, life: 1 });
+      sparks.push({ x, y, vx: Math.cos(way) * speed, vy: Math.sin(way) * speed, size, life: 1, bit: Math.random() < 0.5 ? '0' : '1' });
     };
 
-    // Arrow, name badge and sparks of the signature cursor.
+    // The signature cursor: binary particles, a circuit link, and the name typed into a HUD panel like a code tag.
     const signature = (now) => {
+      const clock = calm ? 0 : now;
       sparks = sparks.filter((s) => s.life > 0);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      ctx.shadowBlur = 8;
       sparks.forEach((s) => {
-        Object.assign(s, { x: s.x + s.vx, y: s.y + s.vy, life: s.life - 0.03 });
+        Object.assign(s, { x: s.x + s.vx, y: s.y + s.vy, life: s.life - 0.025 });
         ctx.globalAlpha = Math.max(0, s.life);
-        circle(s.x, s.y, s.size * s.life);
-        ctx.fill();
+        ctx.font = `700 ${8 + s.size * 2}px Consolas, Menlo, monospace`;
+        ctx.fillText(s.bit, s.x, s.y);
       });
       ctx.globalAlpha = 1;
+      ctx.textAlign = 'left';
       if (pointer.text) return;
 
-      const clock = calm ? 0 : now;
-      const letters = [...cursorName];
-      ctx.font = '700 14px Inter, system-ui, sans-serif';
-      ctx.textBaseline = 'middle';
-      const widths = letters.map((c) => ctx.measureText(c).width + 0.8);
-      const width = widths.reduce((a, b) => a + b, 0) + 38;
-      const height = 30;
-      const x = follow.x + 18 + width > window.innerWidth ? follow.x - width - 8 : follow.x + 18;
-      const y = follow.y + 22 + height > window.innerHeight ? follow.y - height - 10 : follow.y + 22;
-      const badge = () => {
-        ctx.beginPath();
-        ctx.roundRect(x, y, width, height, height / 2);
-      };
+      ctx.font = '700 14px Consolas, Menlo, monospace';
+      const full = ctx.measureText(`<${cursorName} />`).width;
+      const width = full + 30;
+      const height = 36;
+      const cut = 9;
+      const right = follow.x + 30 + width <= window.innerWidth;
+      const x = right ? follow.x + 30 : follow.x - width - 18;
+      const y = follow.y + 30 + height <= window.innerHeight ? follow.y + 30 : follow.y - height - 18;
 
-      ctx.save();
-      ctx.shadowBlur = 16 + Math.sin(clock / 300) * 6;
-      ctx.fillStyle = 'rgba(7, 11, 24, 0.9)';
-      badge();
-      ctx.fill();
-      ctx.lineWidth = pointer.hover ? 2.2 : 1.4;
+      // Circuit line from the arrow to the panel, with a pulse of data running along it.
+      const link = [[pointer.x + 8, pointer.y + 14], [pointer.x + (right ? 18 : -10), y + height / 2], [right ? x : x + width, y + height / 2]];
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath();
+      link.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
       ctx.stroke();
-      // A band of light sweeping across the badge.
+      ctx.globalAlpha = 1;
+      const part = ((clock / 700) % 1) * 2;
+      const from = link[Math.floor(part)];
+      const to = link[Math.floor(part) + 1];
+      circle(from[0] + (to[0] - from[0]) * (part % 1), from[1] + (to[1] - from[1]) * (part % 1), 2.4);
+      ctx.fill();
+      circle(link[2][0], link[2][1], 2.6);
+      ctx.fill();
+
+      // Panel with cut corners.
+      const panel = () => {
+        ctx.beginPath();
+        [[x + cut, y], [x + width, y], [x + width, y + height - cut], [x + width - cut, y + height], [x, y + height], [x, y + cut]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+        ctx.closePath();
+      };
+      ctx.save();
+      panel();
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = 'rgba(5, 9, 20, 0.92)';
+      ctx.fill();
       ctx.shadowBlur = 0;
       ctx.clip();
-      const at = x - 40 + ((clock / 1600) % 1) * (width + 80);
-      const shine = ctx.createLinearGradient(at - 24, y, at + 24, y + height);
-      shine.addColorStop(0, 'rgba(255,255,255,0)');
-      shine.addColorStop(0.5, 'rgba(255,255,255,0.28)');
-      shine.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = shine;
-      ctx.fillRect(x, y, width, height);
+      // Scan line moving down the panel.
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.16;
+      ctx.fillRect(x, y + ((clock / 22) % height), width, 2);
+      // Loading bar along the bottom.
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(x, y + height - 2, width * (pointer.hover ? 1 : (clock / 2400) % 1), 2);
       ctx.restore();
 
-      ctx.fillStyle = color;
-      circle(x + 14, y + height / 2, 3 + Math.sin(clock / 220));
-      ctx.fill();
-      let left = x + 24;
-      letters.forEach((letter, i) => {
-        const wave = Math.sin(clock / 190 - i * 0.65);
-        ctx.fillStyle = wave > 0.55 ? color : '#ffffff';
-        ctx.shadowBlur = wave > 0.55 ? 10 : 0;
-        ctx.fillText(letter, left, y + height / 2 + 1 + wave * 2);
-        left += widths[i];
-      });
+      // Faint border, then a bright stretch that travels around it.
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.4;
+      panel();
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([28, 46]);
+      ctx.lineDashOffset = -clock / 14;
+      ctx.lineWidth = 2;
+      panel();
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-      // The arrow itself, on top.
+      // The name types itself, stays, then starts again.
+      const letters = [...cursorName];
+      const step = Math.floor(clock / 110) % (letters.length + 34);
+      const shown = calm ? letters.length : Math.min(letters.length, step);
+      const typed = letters.slice(0, shown).join('');
+      let left = x + 15;
+      const write = (text, fill) => {
+        ctx.fillStyle = fill;
+        ctx.fillText(text, left, y + height / 2);
+        left += ctx.measureText(text).width;
+      };
+      write('<', color);
+      write(typed, '#ffffff');
+      if (!calm && Math.floor(clock / 400) % 2 === 0) ctx.fillRect(left + 1, y + height / 2 - 8, 2, 16);
+      write(' />', color);
+
+      // Rotating dashed reticle and the arrow itself, on top.
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 7]);
+      ctx.lineDashOffset = clock / 45;
+      ctx.globalAlpha = 0.75;
+      circle(pointer.x + 4, pointer.y + 8, pointer.hover ? 21 : 16);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
       ctx.save();
       ctx.translate(pointer.x, pointer.y);
-      const scale = pointer.down ? 0.85 : pointer.hover ? 1.2 : 1;
+      const scale = pointer.down ? 0.85 : pointer.hover ? 1.15 : 1;
       ctx.scale(scale, scale);
       ctx.beginPath();
       [[0, 0], [0, 19], [5, 14.5], [9, 22], [12.5, 20], [8.8, 13], [15, 12.5]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
       ctx.closePath();
       ctx.shadowBlur = 14;
-      ctx.fillStyle = color;
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.lineWidth = 1.4;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
       ctx.restore();

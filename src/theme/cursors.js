@@ -1,5 +1,5 @@
 export const CURSORS = [
-  { id: 'name', name: 'Signature Name', note: 'Your name in a glowing badge that flows with the pointer, with sparks on every click.' },
+  { id: 'name', name: 'Signature Name', note: 'Your name typed like a code tag in a tech panel, with a circuit link and binary sparks.' },
   { id: 'default', name: 'Default', note: 'The normal mouse pointer of the computer.' },
   { id: 'ring', name: 'Neon Ring', note: 'A glowing dot with a ring that follows smoothly and grows on buttons.' },
   { id: 'glow', name: 'Spotlight Glow', note: 'A soft light in your theme colour moves with the pointer.' },

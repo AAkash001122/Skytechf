@@ -32,12 +32,14 @@ function Preview({ id, label }) {
         )}
         {id === 'name' && (
           <span className="relative block">
-            <MousePointer2 size={22} className="fill-primary text-white drop-shadow-[0_0_8px_var(--color-primary)]" />
-            <span className="absolute left-4 top-5 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-primary bg-[#070b18] px-3 py-1 text-xs font-bold text-white shadow-[0_0_16px_var(--color-primary)]">
-              <motion.span className="size-1.5 rounded-full bg-primary" animate={{ scale: [1, 1.7, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
-              <span className="flex">
-                {[...label].map((c, i) => <motion.span key={i} className="whitespace-pre" animate={{ y: [0, -3, 0] }} transition={{ duration: 0.9, delay: i * 0.1, repeat: Infinity, repeatDelay: 0.4 }}>{c}</motion.span>)}
-              </span>
+            <motion.span className="absolute -left-2 -top-1 size-9 rounded-full border border-dashed border-primary" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
+            <MousePointer2 size={22} className="relative fill-primary text-white drop-shadow-[0_0_8px_var(--color-primary)]" />
+            <span className="absolute left-6 top-6 overflow-hidden whitespace-nowrap border border-primary/60 bg-[#050914] px-3 py-1.5 font-mono text-xs font-bold text-white shadow-[0_0_18px_var(--color-primary)] [clip-path:polygon(8px_0,100%_0,100%_calc(100%-8px),calc(100%-8px)_100%,0_100%,0_8px)]">
+              <span className="text-primary">&lt;</span>
+              {label}
+              <motion.span className="mx-px inline-block h-3 w-0.5 bg-primary align-middle" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.8, repeat: Infinity }} />
+              <span className="text-primary"> /&gt;</span>
+              <motion.span className="absolute bottom-0 left-0 h-0.5 bg-primary" animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'linear' }} />
             </span>
           </span>
         )}
