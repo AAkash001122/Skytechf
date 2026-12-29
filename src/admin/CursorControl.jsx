@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Check, ExternalLink, LoaderCircle, MousePointer2, Save } from 'lucide-react';
+import { ExternalLink, LoaderCircle, MousePointer2, Save } from 'lucide-react';
 import { api } from './api';
 import { CURSORS } from '../theme/cursors';
 import { usePalette } from '../theme/PaletteContext';
@@ -10,7 +10,7 @@ const loop = { duration: 2.6, repeat: Infinity, ease: 'easeInOut' };
 const path = { x: [-55, 55, -55], y: [10, -10, 10] };
 
 /** A small moving picture of each cursor style. */
-function Preview({ id }) {
+function Preview({ id, label }) {
   return (
     <span aria-hidden="true" className="relative flex h-28 items-center justify-center overflow-hidden rounded-xl border border-line bg-bg">
       {id === 'comet' && [5, 4, 3, 2, 1].map((n) => (
@@ -30,6 +30,17 @@ function Preview({ id }) {
             <MousePointer2 size={20} className="absolute fill-ink text-ink" />
           </>
         )}
+        {id === 'name' && (
+          <span className="relative block">
+            <MousePointer2 size={22} className="fill-primary text-white drop-shadow-[0_0_8px_var(--color-primary)]" />
+            <span className="absolute left-4 top-5 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-primary bg-[#070b18] px-3 py-1 text-xs font-bold text-white shadow-[0_0_16px_var(--color-primary)]">
+              <motion.span className="size-1.5 rounded-full bg-primary" animate={{ scale: [1, 1.7, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
+              <span className="flex">
+                {[...label].map((c, i) => <motion.span key={i} className="whitespace-pre" animate={{ y: [0, -3, 0] }} transition={{ duration: 0.9, delay: i * 0.1, repeat: Infinity, repeatDelay: 0.4 }}>{c}</motion.span>)}
+              </span>
+            </span>
+          </span>
+        )}
         {id === 'comet' && <span className="size-3.5 rounded-full bg-primary shadow-[0_0_14px_var(--color-primary)]" />}
         {id === 'target' && (
           <>
@@ -47,29 +58,46 @@ function Preview({ id }) {
 }
 
 export default function CursorControl() {
-  const { cursor, setCursor, preview, setPreview } = usePalette();
+  const { cursor, setCursor, cursorName, setCursorName, preview, setPreview } = usePalette();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null); // { ok, text }
+  const [name, setName] = useState(null); // null until the admin types
   const selected = preview ?? cursor;
-  const changed = selected !== cursor;
+  const typed = name ?? cursorName;
 
-  // Leaving the page without saving drops the tried cursor.
   useEffect(() => () => setPreview(null), [setPreview]);
 
-  const save = async () => {
+  // Saves at once: there is no separate step between choosing and applying.
+  const apply = async (body, text) => {
     setSaving(true);
     setMessage(null);
     try {
-      const saved = await api('/theme', { method: 'PUT', body: { cursor: selected } });
-      if (saved.cursor !== selected) throw new Error('The server is still updating. Try again in a few minutes.');
-      setCursor(selected);
-      setPreview(null);
-      setMessage({ ok: true, text: 'Saved. The new cursor is now on the website and the admin panel.' });
+      const saved = await api('/theme', { method: 'PUT', body });
+      if (Object.entries(body).some(([key, value]) => saved[key] !== value)) throw new Error('The server is still updating. Try again in a few minutes.');
+      setCursor(saved.cursor);
+      setCursorName(saved.cursorName);
+      setName(null);
+      setMessage({ ok: true, text });
     } catch (e) {
       setMessage({ ok: false, text: e.message });
     } finally {
+      setPreview(null);
       setSaving(false);
     }
+  };
+
+  const choose = (c) => {
+    if (saving || c.id === cursor) return;
+    setPreview(c.id); // shows it immediately, while it is being saved
+    apply({ cursor: c.id }, `${c.name} is now live on the website and the admin panel.`);
+  };
+
+  const saveName = (e) => {
+    e.preventDefault();
+    const clean = typed.trim();
+    if (!clean || saving) return;
+    setPreview('name');
+    apply({ cursor: 'name', cursorName: clean }, `"${clean}" cursor is now live on the website and the admin panel.`);
   };
 
   return (
@@ -77,7 +105,7 @@ export default function CursorControl() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">Cursor control</h1>
-          <p className="mt-1 text-sm text-muted">Select a style to try it here, then press Save. Cursors show on computers with a mouse, not on phones.</p>
+          <p className="mt-1 text-sm text-muted">Click a style and it is applied at once. Cursors show on computers with a mouse, not on phones.</p>
         </div>
         <a href="/" target="_blank" rel="noopener noreferrer" className={btnGhost}>
           <ExternalLink size={16} aria-hidden="true" /> View website
@@ -95,19 +123,33 @@ export default function CursorControl() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
             whileHover={{ y: -4 }}
-            onClick={() => { setPreview(c.id); setMessage(null); }}
+            onClick={() => choose(c)}
             className={`${cardClass} p-4 text-left ${selected === c.id ? 'border-primary! ring-2 ring-primary' : 'hover:border-accent/60'}`}
           >
-            <Preview id={c.id} />
+            <Preview id={c.id} label={typed.trim() || 'Kaash'} />
             <span className="mt-4 flex items-center justify-between gap-3">
               <span className="text-lg font-semibold">{c.name}</span>
-              {cursor === c.id && <span className="rounded-full border border-success/40 bg-success/10 px-2.5 py-0.5 text-xs text-success">Active</span>}
-              {selected === c.id && cursor !== c.id && <span className="inline-flex items-center gap-1 text-xs text-muted"><Check size={14} aria-hidden="true" /> Trying</span>}
+              {selected === c.id && saving && <LoaderCircle size={16} aria-label="Applying" className="animate-spin text-primary" />}
+              {cursor === c.id && !saving && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full border border-success/40 bg-success/10 px-2.5 py-0.5 text-xs text-success">Active</motion.span>}
             </span>
             <span className="mt-1 block text-sm text-muted">{c.note}</span>
           </motion.button>
         ))}
       </div>
+
+      {message && <p role="status" className={`mt-4 text-sm ${message.ok ? 'text-success' : 'text-primary-text'}`}>{message.text}</p>}
+
+      <form onSubmit={saveName} className={`${cardClass} mt-6 p-5`}>
+        <label htmlFor="cursor-name" className="font-semibold">Name on the Signature cursor</label>
+        <p className="mt-1 text-sm text-muted">Up to 14 characters. Every visitor on a computer sees it.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <input id="cursor-name" value={typed} onChange={(e) => setName(e.target.value)} maxLength={14} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2.5 text-sm font-semibold" />
+          <button type="submit" className={btnPrimary} disabled={saving || !typed.trim() || (cursor === 'name' && typed.trim() === cursorName)}>
+            {saving ? <LoaderCircle size={16} aria-hidden="true" className="animate-spin" /> : <Save size={16} aria-hidden="true" />}
+            Save and apply
+          </button>
+        </div>
+      </form>
 
       <div className={`${cardClass} mt-6 p-5`}>
         <p className="font-semibold">Test area</p>
@@ -117,15 +159,6 @@ export default function CursorControl() {
           <a href="#test" onClick={(e) => e.preventDefault()} className="text-sm font-semibold text-primary underline">A link</a>
           <input aria-label="Test text box" placeholder="Type here" className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2.5 text-sm" />
         </div>
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-        {message && <p role="status" className={`mr-auto text-sm ${message.ok ? 'text-success' : 'text-primary-text'}`}>{message.text}</p>}
-        {changed && <button type="button" className={btnGhost} onClick={() => setPreview(null)} disabled={saving}>Cancel</button>}
-        <button type="button" className={btnPrimary} onClick={save} disabled={!changed || saving}>
-          {saving ? <LoaderCircle size={16} aria-hidden="true" className="animate-spin" /> : <Save size={16} aria-hidden="true" />}
-          Save
-        </button>
       </div>
     </>
   );

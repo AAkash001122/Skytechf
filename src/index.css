@@ -374,6 +374,7 @@
 }
 
 /* Custom cursor styles that replace the arrow; text fields keep the normal text caret. */
-html[data-cursor='ring'] *, html[data-cursor='target'] * { cursor: none !important; }
+html[data-cursor='ring'] *, html[data-cursor='target'] *, html[data-cursor='name'] * { cursor: none !important; }
 html[data-cursor='ring'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']),
-html[data-cursor='target'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']) { cursor: text !important; }
+html[data-cursor='target'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']),
+html[data-cursor='name'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']) { cursor: text !important; }

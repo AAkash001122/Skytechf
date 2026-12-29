@@ -5,6 +5,7 @@ import { isCursor } from './cursors';
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 const KEY = 'skytech-palette';
 const CURSOR_KEY = 'skytech-cursor';
+const NAME_KEY = 'skytech-cursor-name';
 
 const cachedCursor = () => {
   try {
@@ -12,6 +13,14 @@ const cachedCursor = () => {
     return isCursor(id) ? id : 'default';
   } catch {
     return 'default';
+  }
+};
+
+const cachedName = () => {
+  try {
+    return localStorage.getItem(NAME_KEY) || 'Kaash';
+  } catch {
+    return 'Kaash';
   }
 };
 
@@ -25,13 +34,21 @@ const cached = () => {
   }
 };
 
-const PaletteContext = createContext({ palette: 'default', setPalette: () => {}, cursor: 'default', setCursor: () => {}, preview: null, setPreview: () => {} });
+const PaletteContext = createContext({ palette: 'default', setPalette: () => {}, cursor: 'default', setCursor: () => {}, cursorName: 'Kaash', setCursorName: () => {}, preview: null, setPreview: () => {} });
 export const usePalette = () => useContext(PaletteContext);
 
 /** The colour theme and cursor saved in the admin panel, applied to the whole app (website and admin). */
 export function PaletteProvider({ children }) {
   const [palette, setState] = useState(cached);
   const [cursor, setCursorState] = useState(cachedCursor);
+  const [cursorName, setNameState] = useState(cachedName);
+  const setCursorName = useCallback((name) => {
+    if (typeof name !== 'string' || !name) return;
+    setNameState(name);
+    try {
+      localStorage.setItem(NAME_KEY, name);
+    } catch { /* storage blocked */ }
+  }, []);
   const [preview, setPreview] = useState(null); // cursor being tried in the admin panel, not saved yet
 
   const setCursor = useCallback((id) => {
@@ -58,6 +75,7 @@ export function PaletteProvider({ children }) {
           if (!d?.ok) return;
           setPalette(d.palette);
           setCursor(d.cursor);
+          setCursorName(d.cursorName);
         })
         .catch(() => {}); // server unreachable: keep the current colours
     const onVisible = () => { if (!document.hidden) load(); };
@@ -65,6 +83,7 @@ export function PaletteProvider({ children }) {
     const onStorage = (e) => {
       if (e.key === KEY && isPalette(e.newValue)) setState(e.newValue);
       if (e.key === CURSOR_KEY && isCursor(e.newValue)) setCursorState(e.newValue);
+      if (e.key === NAME_KEY && e.newValue) setNameState(e.newValue);
     };
     load();
     document.addEventListener('visibilitychange', onVisible);
@@ -73,12 +92,12 @@ export function PaletteProvider({ children }) {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('storage', onStorage);
     };
-  }, [setPalette, setCursor]);
+  }, [setPalette, setCursor, setCursorName]);
 
   useLayoutEffect(() => {
     if (palette === 'default') delete document.documentElement.dataset.palette;
     else document.documentElement.dataset.palette = palette;
   }, [palette]);
 
-  return <PaletteContext.Provider value={{ palette, setPalette, cursor, setCursor, preview, setPreview }}>{children}</PaletteContext.Provider>;
+  return <PaletteContext.Provider value={{ palette, setPalette, cursor, setCursor, cursorName, setCursorName, preview, setPreview }}>{children}</PaletteContext.Provider>;
 }
