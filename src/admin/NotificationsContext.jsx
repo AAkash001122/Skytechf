@@ -4,7 +4,27 @@ import { api } from './api';
 const NotificationsContext = createContext(null);
 export const useNotifications = () => useContext(NotificationsContext);
 
-const POLL_MS = 15000;
+const POLL_MS = 10000;
+
+/** Short two-note alert made in the browser, so no audio file is needed. */
+function chime() {
+  try {
+    const ctx = new AudioContext();
+    [880, 1320].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const at = ctx.currentTime + i * 0.14;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.18, at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.3);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + 0.32);
+    });
+    setTimeout(() => ctx.close(), 800);
+  } catch { /* sound not available */ }
+}
 
 /**
  * Polls /api/admin/notifications. Read state lives in MongoDB (Lead.isRead), so the count
@@ -18,6 +38,10 @@ export function NotificationsProvider({ enabled = true, children }) {
   const [online, setOnline] = useState(0);
   const [visitAlert, setVisitAlert] = useState(null);
   const lastVisit = useRef(undefined); // undefined until the first fetch, so an old visit does not alert
+  const [visits, setVisits] = useState([]);
+  const [seenAt, setSeenAt] = useState(() => Number(localStorage.getItem('skytech-visits-seen')) || 0);
+  const [sound, setSound] = useState(() => localStorage.getItem('skytech-alert-sound') !== 'off');
+  const soundOn = useRef(sound);
   const [github, setGithub] = useState(null); // Work Hub data; null until loaded
   const [mail, setMail] = useState(null); // Upwork and Indeed alerts
   const seenMail = useRef(null); // null until the first fetch, so old mail does not pop up
@@ -29,15 +53,19 @@ export function NotificationsProvider({ enabled = true, children }) {
       setUnread(d.unread);
       setItems(d.items);
       setOnline(d.online ?? 0);
-      const visit = d.lastVisit;
+      const list = d.visits ?? [];
+      setVisits(list);
+      const visit = list[0];
       if (lastVisit.current !== undefined && visit && visit._id !== lastVisit.current) {
         const alert = {
           title: visit.firstVisit ? 'New visitor on your website' : 'A visitor came back',
-          text: `${visit.path} · ${visit.device}, ${visit.browser} · ${visit.source}`,
+          text: `${visit.deviceName || visit.device} · ${visit.browser} · ${visit.path}`,
+          ip: visit.ip,
         };
         setVisitAlert(alert);
+        if (soundOn.current) chime();
         if (document.hidden && window.Notification?.permission === 'granted') {
-          new window.Notification(alert.title, { body: alert.text, tag: 'skytech-visit' });
+          new window.Notification(alert.title, { body: `${alert.text}\nIP ${visit.ip || 'unknown'}`, tag: 'skytech-visit' });
         }
       }
       lastVisit.current = visit?._id ?? null;
@@ -58,6 +86,7 @@ export function NotificationsProvider({ enabled = true, children }) {
       lastVisit.current = undefined;
       setOnline(0);
       setVisitAlert(null);
+      setVisits([]);
       return undefined;
     }
     refresh();
@@ -103,7 +132,7 @@ export function NotificationsProvider({ enabled = true, children }) {
 
   useEffect(() => {
     if (!visitAlert) return undefined;
-    const t = setTimeout(() => setVisitAlert(null), 7000);
+    const t = setTimeout(() => setVisitAlert(null), 10000);
     return () => clearTimeout(t);
   }, [visitAlert]);
 
@@ -112,9 +141,24 @@ export function NotificationsProvider({ enabled = true, children }) {
     return { upwork: count('upwork'), indeed: count('indeed'), github: github?.notifications?.length ?? 0 };
   }, [mail, github]);
 
+  const unseenVisits = visits.filter((v) => new Date(v.startedAt).getTime() > seenAt).length;
+  const markVisitsSeen = useCallback(() => {
+    const now = Date.now();
+    localStorage.setItem('skytech-visits-seen', String(now));
+    setSeenAt(now);
+  }, []);
+  const toggleSound = useCallback(() => {
+    setSound((on) => {
+      soundOn.current = !on;
+      localStorage.setItem('skytech-alert-sound', on ? 'off' : 'on');
+      if (!on) chime();
+      return !on;
+    });
+  }, []);
+
   const value = useMemo(
-    () => ({ unread, items, toast, dismissToast: () => setToast(null), refresh, online, visitAlert, dismissVisit: () => setVisitAlert(null), github, mail, workUnread }),
-    [unread, items, toast, refresh, online, visitAlert, github, mail, workUnread],
+    () => ({ unread, items, toast, dismissToast: () => setToast(null), refresh, online, visitAlert, dismissVisit: () => setVisitAlert(null), github, mail, workUnread, visits, seenAt, unseenVisits, markVisitsSeen, sound, toggleSound }),
+    [unread, items, toast, refresh, online, visitAlert, github, mail, workUnread, visits, seenAt, unseenVisits, markVisitsSeen, sound, toggleSound],
   );
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

@@ -212,7 +212,7 @@ export default function Footer() {
         <div className="mt-12 flex flex-col-reverse items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
           <div className="flex items-center gap-3">
             <p className="text-center text-xs text-muted sm:text-left">
-              © {new Date().getFullYear()} {site.name}. All rights reserved. We collect anonymous visit statistics to improve this site.
+              © {new Date().getFullYear()} {site.name}. All rights reserved. We record visit details, including IP address and device, for security and analytics, and delete them after 90 days.
             </p>
             <Link
               to="/admin/login"

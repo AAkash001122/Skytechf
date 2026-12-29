@@ -28,8 +28,8 @@ import { useAuth } from "./AuthContext";
 import { useNotifications } from "./NotificationsContext";
 import { excludeThisBrowser } from "../analytics/track";
 import { platforms } from "../config/workLinks";
-import { timeAgo } from "./ui";
 import Logo from "../components/Logo";
+import AlertCenter from "./AlertCenter";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
 import BinaryRain from "../components/welcome/BinaryRain";
 import { CloudDiagram } from "../components/SectionBackdrop";
@@ -242,119 +242,6 @@ function Sidebar({ onNavigate }) {
   );
 }
 
-/** Single bell used by both the navbar and the footer; both read the same NotificationsContext. */
-function NotificationBell({ up = false }) {
-  const { unread, items } = useNotifications();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDoc = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false);
-    };
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const go = (to) => {
-    setOpen(false);
-    navigate(to);
-  };
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
-        aria-expanded={open}
-        className="relative rounded-xl border border-line p-2.5 text-ink/90 transition-all hover:border-accent/60 hover:bg-white/5"
-        data-notification-bell={up ? "footer" : "navbar"}
-      >
-        <Bell size={18} aria-hidden="true" />
-        <AnimatePresence>
-          {unread > 0 && (
-            <motion.span
-              key={unread}
-              initial={{ scale: 0.4, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.4, opacity: 0 }}
-              className="absolute -right-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 text-bg"
-            >
-              {unread > 99 ? "99+" : unread}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: up ? 6 : -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: up ? 6 : -6, scale: 0.98 }}
-            transition={{ duration: 0.15 }}
-            className={`absolute right-0 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/50 ${up ? "bottom-full mb-2 origin-bottom-right" : "mt-2 origin-top-right"}`}
-          >
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <p className="text-sm font-semibold">New contact messages</p>
-              <span className="text-xs text-muted">{unread} unread</span>
-            </div>
-            {items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-muted">
-                You are all caught up.
-              </p>
-            ) : (
-              <ul className="max-h-96 divide-y divide-line overflow-y-auto">
-                {items.map((n) => (
-                  <li key={n._id}>
-                    <button
-                      type="button"
-                      onClick={() => go(`/admin/messages/${n._id}`)}
-                      className="block w-full px-4 py-3 text-left transition-colors hover:bg-white/5"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="flex min-w-0 items-center gap-2">
-                          <span className="size-2 shrink-0 rounded-full bg-primary" />
-                          <span className="truncate text-sm font-semibold">
-                            {n.name}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-[11px] text-muted">
-                          {timeAgo(n.createdAt)}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate pl-4 text-xs text-primary-text">
-                        {n.email}
-                      </p>
-                      <p className="mt-1 line-clamp-2 pl-4 text-xs text-muted">
-                        &ldquo;{n.preview}&rdquo;
-                      </p>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              type="button"
-              onClick={() => go("/admin/messages")}
-              className="w-full border-t border-line px-4 py-3 text-center text-sm font-medium text-primary transition-colors hover:bg-white/5"
-            >
-              View all messages
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 function AdminFooter() {
   const { unread } = useNotifications();
   return (
@@ -389,13 +276,15 @@ function Toast() {
       <AnimatePresence>
         {visitAlert && (
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            className="pointer-events-auto mb-3 flex items-start gap-3 rounded-2xl border border-success/40 bg-surface p-4 shadow-2xl shadow-black/50"
+            initial={{ opacity: 0, x: 60, scale: 0.9 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 60, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            className="pointer-events-auto relative mb-3 flex items-start gap-3 overflow-hidden rounded-2xl border border-success/50 bg-surface p-4 shadow-2xl shadow-black/50"
           >
-            <span className="mt-0.5 rounded-lg bg-success/10 p-2 text-success">
-              <Activity size={16} aria-hidden="true" />
+            <span className="relative mt-0.5 rounded-xl bg-success/15 p-2.5 text-success">
+              <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-xl bg-success/20" />
+              <Activity size={18} aria-hidden="true" />
             </span>
             <button
               type="button"
@@ -406,11 +295,13 @@ function Toast() {
               }}
             >
               <p className="text-sm font-semibold">{visitAlert.title}</p>
-              <p className="text-xs text-muted">{visitAlert.text}</p>
+              <p className="truncate text-xs text-muted">{visitAlert.text}</p>
+              {visitAlert.ip && <p className="mt-1 font-mono text-xs text-success">IP {visitAlert.ip}</p>}
             </button>
             <button type="button" onClick={dismissVisit} aria-label="Dismiss" className="text-muted hover:text-ink">
               <X size={16} aria-hidden="true" />
             </button>
+            <motion.span aria-hidden="true" className="absolute bottom-0 left-0 h-0.5 bg-success" initial={{ width: "100%" }} animate={{ width: "0%" }} transition={{ duration: 10, ease: "linear" }} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -510,7 +401,7 @@ function Shell() {
           </button>
           <WelcomeMarquee />
           <div className="flex shrink-0 items-center gap-3">
-            <NotificationBell />
+            <AlertCenter />
             <span className="hidden max-w-[14rem] truncate text-sm text-muted md:inline">
               {admin.email}
             </span>

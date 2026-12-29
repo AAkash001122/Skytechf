@@ -110,7 +110,7 @@ function LivePanel({ visits }) {
                   <span className="rounded-xl bg-success/10 p-2 text-success"><Icon size={16} aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">Viewing {pageName(page?.path ?? '/')}</span>
-                    <span className="block truncate text-xs text-muted">#{v.visitor} · {v.browser} · {region(v.timezone) || v.source}</span>
+                    <span className="block truncate text-xs text-muted">{v.deviceName || v.device} · {v.ip || `#${v.visitor}`} · {region(v.timezone) || v.source}</span>
                   </span>
                   <span className="shrink-0 text-xs tabular-nums text-muted">{duration(page?.seconds ?? 0)}</span>
                 </motion.li>
@@ -138,7 +138,8 @@ function VisitRow({ visit }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="font-semibold">Visitor #{visit.visitor}</span>
+            <span className="font-semibold">{visit.deviceName || `Visitor #${visit.visitor}`}</span>
+            {visit.ip && <span className="rounded-md bg-primary/10 px-2 py-0.5 font-mono text-[11px] text-primary">{visit.ip}</span>}
             <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{visit.firstVisit ? 'New' : 'Returning'}</span>
             {visit.actions.length > 0 && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">{visit.actions.length} click{visit.actions.length > 1 ? 's' : ''}</span>}
           </span>
@@ -154,7 +155,7 @@ function VisitRow({ visit }) {
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="px-5 pb-5 sm:pl-19">
-              <p className="text-xs text-muted">{[`Started ${fmtDate(visit.startedAt)}`, visit.screen && `Screen ${visit.screen}`, visit.language, visit.timezone].filter(Boolean).join(' · ')}</p>
+              <p className="text-xs text-muted">{[`Visitor #${visit.visitor}`, `Started ${fmtDate(visit.startedAt)}`, visit.screen && `Screen ${visit.screen}`, visit.language, visit.timezone].filter(Boolean).join(' · ')}</p>
               <ol className="mt-3 space-y-3 border-l-2 border-line pl-4">
                 {steps.map((s, i) => (
                   <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }} className="relative text-sm">
@@ -181,8 +182,8 @@ const cell = (v) => {
 
 async function downloadCsv() {
   const { visits } = await api('/activity/export');
-  const rows = [['Started', 'Visitor', 'Type', 'Source', 'Device', 'Browser', 'System', 'Timezone', 'Seconds', 'Pages', 'Clicks'],
-    ...visits.map((v) => [v.startedAt, v.visitor, v.firstVisit ? 'New' : 'Returning', v.source, v.device, v.browser, v.os, v.timezone,
+  const rows = [['Started', 'Visitor', 'IP address', 'Device name', 'Type', 'Source', 'Device', 'Browser', 'System', 'Timezone', 'Seconds', 'Pages', 'Clicks'],
+    ...visits.map((v) => [v.startedAt, v.visitor, v.ip, v.deviceName, v.firstVisit ? 'New' : 'Returning', v.source, v.device, v.browser, v.os, v.timezone,
       v.pages.reduce((s, p) => s + (p.seconds ?? 0), 0), v.pages.map((p) => p.path).join(' > '), v.actions.map((a) => a.name).join(' | ')])];
   const url = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
   const link = Object.assign(document.createElement('a'), { href: url, download: 'skytech-visitors.csv' });

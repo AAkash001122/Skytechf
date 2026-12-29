@@ -59,6 +59,11 @@ function referrerHost() {
 
 let last = { key: '', at: 0 };
 
+// Device model, where the browser offers it (Chrome on Android mostly).
+const model = Promise.resolve(navigator.userAgentData?.getHighEntropyValues?.(['model']))
+  .then((v) => v?.model ?? '')
+  .catch(() => '');
+
 export const newViewId = newId;
 
 export function track(type, data = {}) {
@@ -69,20 +74,25 @@ export function track(type, data = {}) {
     if (type !== 'ping' && key === last.key && Date.now() - last.at < 1000) return;
     last = { key, at: Date.now() };
 
-    fetch(`${API_URL}/api/activity`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify({
-        type,
-        ...ids(),
-        ...data,
-        referrer: referrerHost(),
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        language: navigator.language,
-        screen: `${window.screen.width}x${window.screen.height}`,
-      }),
-    }).catch(() => {});
+    const payload = {
+      type,
+      ...ids(),
+      ...data,
+      referrer: referrerHost(),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      language: navigator.language,
+      screen: `${window.screen.width}x${window.screen.height}`,
+    };
+    const send = (extra) =>
+      fetch(`${API_URL}/api/activity`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ ...payload, ...extra }),
+      }).catch(() => {});
+    // Only a page view needs the model; other reports go at once, even while the tab is closing.
+    if (type === 'view') model.then((m) => send({ model: m }));
+    else send();
   } catch { /* tracking must never break the site */ }
 }
 
