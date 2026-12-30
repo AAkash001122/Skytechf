@@ -28,6 +28,7 @@ const WorkHub = lazy(() => import('./admin/WorkHub'));
 const PlatformPage = lazy(() => import('./admin/PlatformPage'));
 const GmailInbox = lazy(() => import('./admin/GmailInbox'));
 const WhatsApp = lazy(() => import('./admin/WhatsApp'));
+const Announcements = lazy(() => import('./admin/Announcements'));
 const Messages = lazy(() => import('./admin/Messages'));
 const MessageDetail = lazy(() => import('./admin/MessageDetail'));
 
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="activity" element={<Activity />} />
             <Route path="work" element={<WorkHub />} />
             <Route path="vault" element={<Vault />} />
+            <Route path="announcements" element={<Announcements />} />
             <Route path="hub/:id" element={<PlatformPage />} />
             <Route path="gmail" element={<GmailInbox />} />
             <Route path="whatsapp" element={<WhatsApp />} />

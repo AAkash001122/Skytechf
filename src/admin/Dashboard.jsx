@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Inbox, MailCheck, MailWarning, Music, ShieldCheck } from 'lucide-react';
 import { api } from './api';
 import { useNotifications } from './NotificationsContext';
+import { SignatureBadge } from './SystemBadges';
 import { BarChart, Donut, Sparkline } from './Charts';
 import { cardClass, Skeleton, timeAgo } from './ui';
 
@@ -50,7 +51,10 @@ export default function Dashboard() {
           <p className="flex items-center gap-2 font-mono text-xs tracking-widest text-success">
             <span aria-hidden="true" className="caret inline-block h-3 w-1.5 bg-success/80" /> $ whoami &mdash; admin session active
           </p>
-          <h1 className="mt-3 text-balance text-2xl font-bold leading-tight sm:text-4xl">Dashboard</h1>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-balance text-2xl font-bold leading-tight sm:text-4xl">Dashboard</h1>
+            <SignatureBadge large />
+          </div>
           <p className="mt-3 max-w-3xl text-sm font-medium text-blue-100/80 sm:text-base">{SUBTITLE}</p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link to="/admin/audio" className="btn-shine inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-bg shadow-md shadow-primary/20 transition-all hover:-translate-y-px hover:shadow-[0_0_26px_-4px_var(--color-primary)]">

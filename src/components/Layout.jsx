@@ -6,6 +6,7 @@ import AiChat from './chat/AiChat';
 import AmbientBackground from './AmbientBackground';
 import ScrollProgress from './ScrollProgress';
 import WelcomeIntro from './welcome/WelcomeIntro';
+import AnnouncementPopup from './AnnouncementPopup';
 import useTheme from '../hooks/useTheme';
 import { usePalette } from '../theme/PaletteContext';
 import useVisitorTracking from '../hooks/useVisitorTracking';
@@ -50,6 +51,7 @@ export default function Layout() {
       <Footer />
       <AiChat />
       <WelcomeIntro open={intro} onClose={closeIntro} />
+      <AnnouncementPopup ready={!intro} />
     </>
   );
 }

@@ -25,6 +25,7 @@ import {
   FolderLock,
   Mail,
   MessageCircle,
+  Megaphone,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
@@ -33,6 +34,7 @@ import { excludeThisBrowser } from "../analytics/track";
 import { platforms } from "../config/workLinks";
 import Logo from "../components/Logo";
 import AlertCenter from "./AlertCenter";
+import { SignatureBadge, SystemClock } from "./SystemBadges";
 import { BrandGlyph } from "./BrandIcon";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
 import BinaryRain from "../components/welcome/BinaryRain";
@@ -104,6 +106,7 @@ const navGroups = [
         badge: true,
       },
       { to: "/admin/activity", label: "Visitor activity", icon: Activity, live: true },
+      { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
     ],
   },
   {
@@ -398,9 +401,11 @@ function Shell() {
             <Menu size={18} aria-hidden="true" />
           </button>
           <WelcomeMarquee />
+          <SystemClock />
+          {pathname !== "/admin/dashboard" && <SignatureBadge className="hidden md:inline-flex" />}
           <div className="flex shrink-0 items-center gap-3">
             <AlertCenter />
-            <span className="hidden max-w-[14rem] truncate text-sm text-muted md:inline">
+            <span className="hidden max-w-[14rem] truncate text-sm text-muted 2xl:inline">
               {admin.email}
             </span>
             <button

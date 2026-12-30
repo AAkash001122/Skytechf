@@ -408,3 +408,28 @@ html[data-cursor='name'] :is(input:not([type='checkbox'], [type='radio'], [type=
   animation: hud-turn 6s linear infinite;
 }
 .ticker:hover .marquee, .ticker:focus-within .marquee { animation-play-state: paused; }
+
+/* Admin IT details: corner ticks on cards, a blinking prompt after page titles, the signature chip */
+.admin-main .admin-card {
+  --tick: color-mix(in srgb, var(--color-primary) 75%, transparent);
+  background-image:
+    linear-gradient(var(--tick) 0 0), linear-gradient(var(--tick) 0 0),
+    linear-gradient(var(--tick) 0 0), linear-gradient(var(--tick) 0 0);
+  background-repeat: no-repeat;
+  background-position: 14px 0, 0 14px, calc(100% - 14px) 100%, 100% calc(100% - 14px);
+  background-size: 26px 1px, 1px 26px, 26px 1px, 1px 26px;
+}
+.admin-main h1::after {
+  content: '_';
+  margin-left: 0.15em;
+  -webkit-text-fill-color: var(--color-primary);
+  animation: blink 1s step-end infinite;
+}
+@utility signature-badge {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, var(--color-primary) 28%, transparent) 50%, transparent 70%) 0 0 / 250% 100%, color-mix(in srgb, var(--color-surface) 85%, transparent);
+  box-shadow: 0 0 22px -8px var(--color-primary), inset 0 0 14px -10px var(--color-primary);
+  color: var(--color-ink);
+  animation: shimmer 4s linear infinite;
+}
+.admin-main h1.flex::after { margin-left: -0.55rem; }

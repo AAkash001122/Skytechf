@@ -60,12 +60,14 @@ function Preview({ id, label }) {
 }
 
 export default function CursorControl() {
-  const { cursor, setCursor, cursorName, setCursorName, preview, setPreview } = usePalette();
+  const { cursor, setCursor, cursorName, setCursorName, cursorTag, setCursorTag, preview, setPreview } = usePalette();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null); // { ok, text }
   const [name, setName] = useState(null); // null until the admin types
   const selected = preview ?? cursor;
   const typed = name ?? cursorName;
+  const [tag, setTag] = useState(null);
+  const typedTag = tag ?? cursorTag;
 
   useEffect(() => () => setPreview(null), [setPreview]);
 
@@ -79,6 +81,8 @@ export default function CursorControl() {
       setCursor(saved.cursor);
       setCursorName(saved.cursorName);
       setName(null);
+      setCursorTag(saved.cursorTag);
+      setTag(null);
       setMessage({ ok: true, text });
     } catch (e) {
       setMessage({ ok: false, text: e.message });
@@ -99,7 +103,7 @@ export default function CursorControl() {
     const clean = typed.trim();
     if (!clean || saving) return;
     setPreview('name');
-    apply({ cursor: 'name', cursorName: clean }, `"${clean}" cursor is now live on the website and the admin panel.`);
+    apply({ cursor: 'name', cursorName: clean, cursorTag: typedTag.trim() }, `"${clean}" cursor is now live on the website and the admin panel.`);
   };
 
   return (
@@ -144,9 +148,12 @@ export default function CursorControl() {
       <form onSubmit={saveName} className={`${cardClass} mt-6 p-5`}>
         <label htmlFor="cursor-name" className="font-semibold">Name on the Signature cursor</label>
         <p className="mt-1 text-sm text-muted">Up to 14 characters. Every visitor on a computer sees it.</p>
+        <label htmlFor="cursor-tag" className="mt-4 block text-sm font-semibold">Text under the name</label>
+        <input id="cursor-tag" value={typedTag} onChange={(e) => setTag(e.target.value)} maxLength={18} placeholder="e.g. 03.10.22" className="mt-1.5 w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-sm font-semibold" />
+        <p className="mt-1.5 text-xs text-muted">Also shown as a badge in the admin panel. Leave empty to show READY and the mouse position on the cursor.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <input id="cursor-name" value={typed} onChange={(e) => setName(e.target.value)} maxLength={14} className="min-w-0 flex-1 rounded-xl border border-line bg-bg px-4 py-2.5 text-sm font-semibold" />
-          <button type="submit" className={btnPrimary} disabled={saving || !typed.trim() || (cursor === 'name' && typed.trim() === cursorName)}>
+          <button type="submit" className={btnPrimary} disabled={saving || !typed.trim() || (cursor === 'name' && typed.trim() === cursorName && typedTag.trim() === cursorTag)}>
             {saving ? <LoaderCircle size={16} aria-hidden="true" className="animate-spin" /> : <Save size={16} aria-hidden="true" />}
             Save and apply
           </button>

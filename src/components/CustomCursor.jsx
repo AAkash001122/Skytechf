@@ -6,7 +6,7 @@ const TEXT_FIELD = 'input:not([type="checkbox"], [type="radio"], [type="range"])
 
 /** The mouse cursor chosen in the admin panel, drawn on a canvas above the page. Mouse devices only. */
 export default function CustomCursor() {
-  const { cursor, preview, cursorName } = usePalette();
+  const { cursor, preview, cursorName, cursorTag } = usePalette();
   const style = preview ?? cursor;
   const [mouse, setMouse] = useState(() => window.matchMedia('(pointer: fine)').matches);
   const ref = useRef(null);
@@ -128,7 +128,7 @@ export default function CustomCursor() {
       ctx.font = mono(11);
       const nameWidth = ctx.measureText(`${cursorName.toUpperCase()}_`).width;
       ctx.font = mono(8, 400);
-      const width = Math.ceil(Math.max(nameWidth, ctx.measureText('READY 0000:0000').width)) + 38;
+      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(cursorTag || 'READY 0000:0000').width)) + 38;
       const height = 30;
       const x = follow.x + 18 + width <= window.innerWidth ? follow.x + 18 : follow.x - width - 8;
       const y = follow.y + 24 + height <= window.innerHeight ? follow.y + 24 : follow.y - height - 10;
@@ -208,12 +208,17 @@ export default function CustomCursor() {
         ctx.fillRect(left + 1, y + 14, 5, 1.5);
       }
 
-      // Telemetry: state and live position.
+      // Second line: the admin's own text, or the live state and position when that is left empty.
       ctx.font = mono(8, 400);
-      ctx.fillStyle = state === 'READY' ? green : color;
-      ctx.fillText(state, x + 30, y + 21.5);
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.95)';
-      ctx.fillText(coords, x + 30 + ctx.measureText(`${state} `).width, y + 21.5);
+      if (cursorTag) {
+        ctx.fillStyle = pointer.hover ? color : green;
+        ctx.fillText(cursorTag, x + 30, y + 21.5);
+      } else {
+        ctx.fillStyle = state === 'READY' ? green : color;
+        ctx.fillText(state, x + 30, y + 21.5);
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.95)';
+        ctx.fillText(coords, x + 30 + ctx.measureText(`${state} `).width, y + 21.5);
+      }
 
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
@@ -393,7 +398,7 @@ export default function CustomCursor() {
       document.removeEventListener('pointerup', onUp);
       document.removeEventListener('mouseout', onOut);
     };
-  }, [active, style, cursorName]);
+  }, [active, style, cursorName, cursorTag]);
 
   if (!active) return null;
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[2147483000] h-screen w-screen" />;

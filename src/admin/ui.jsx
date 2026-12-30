@@ -18,7 +18,7 @@ export const btnBase =
 export const btnGhost = `${btnBase} border border-line px-3.5 py-2 text-ink/90 hover:-translate-y-px hover:border-accent/60 hover:bg-white/5`;
 export const btnPrimary = `${btnBase} bg-primary px-4 py-2.5 font-semibold text-bg shadow-md shadow-primary/20 hover:-translate-y-px hover:bg-primary/85`;
 export const btnDanger = `${btnBase} border border-line px-3.5 py-2 text-ink/90 hover:-translate-y-px hover:border-red-400/60 hover:bg-red-500/10 hover:text-red-300`;
-export const cardClass = 'rounded-2xl border border-line bg-surface/70 shadow-lg shadow-black/20';
+export const cardClass = 'admin-card rounded-2xl border border-line bg-surface/70 shadow-lg shadow-black/20';
 
 export function Skeleton({ className = '' }) {
   return <div aria-hidden="true" className={`animate-pulse rounded-lg bg-white/6 ${className}`} />;
