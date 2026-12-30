@@ -1,5 +1,5 @@
 export const CURSORS = [
-  { id: 'name', name: 'Signature Name', note: 'A small terminal chip with your name decoding itself and a light code rain.' },
+  { id: 'name', name: 'Signature Name', note: 'A HUD tag with your name decoding itself, live coordinates and a target lock on buttons.' },
   { id: 'default', name: 'Default', note: 'The normal mouse pointer of the computer.' },
   { id: 'ring', name: 'Neon Ring', note: 'A glowing dot with a ring that follows smoothly and grows on buttons.' },
   { id: 'glow', name: 'Spotlight Glow', note: 'A soft light in your theme colour moves with the pointer.' },

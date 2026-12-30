@@ -378,3 +378,33 @@ html[data-cursor='ring'] *, html[data-cursor='target'] *, html[data-cursor='name
 html[data-cursor='ring'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']),
 html[data-cursor='target'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']),
 html[data-cursor='name'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']) { cursor: text !important; }
+
+/* Landing hero: a moving grid floor in perspective, and a light running round the dashboard frame */
+@utility cyber-floor {
+  overflow: hidden;
+  perspective: 320px;
+  mask-image: linear-gradient(to bottom, transparent, #000 85%);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -56px -50% 0;
+    transform-origin: bottom;
+    transform: rotateX(62deg);
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--color-primary) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 45%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    animation: floor-run 2.4s linear infinite;
+    opacity: 0.35;
+  }
+}
+@keyframes floor-run { to { background-position: 0 56px, 0 0; } }
+@property --hud-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes hud-turn { to { --hud-angle: 360deg; } }
+@utility hud-frame {
+  padding: 1px;
+  border-radius: 1.5rem;
+  background: conic-gradient(from var(--hud-angle), var(--color-line) 0 60%, var(--color-primary) 78%, var(--color-blue) 88%, var(--color-line) 100%);
+  animation: hud-turn 6s linear infinite;
+}
+.ticker:hover .marquee, .ticker:focus-within .marquee { animation-play-state: paused; }

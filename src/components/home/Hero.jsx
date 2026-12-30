@@ -1,41 +1,34 @@
-import { useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { site } from '../../config/site';
 import { Container } from '../Section';
 import Button from '../Button';
-import SectionBackdrop from '../SectionBackdrop';
 import HeroVisual from './HeroVisual';
+import HeroTelemetry from './HeroTelemetry';
+import NetworkCanvas from './NetworkCanvas';
 
-// A handful of glowing network nodes with data links, drawn faintly behind the hero.
-const nodes = [[8, 18], [22, 62], [38, 30], [58, 12], [74, 44], [90, 20], [66, 78]];
-const links = [[0, 2], [2, 3], [3, 5], [2, 4], [1, 2], [4, 6], [4, 5]];
-function NetworkNodes() {
+const outcomes = ['grow your business.', 'scale your startup.', 'automate your work.', 'win more customers.'];
+
+/** The end of the headline, changing every few seconds. */
+function Outcome() {
+  const reduce = useReducedMotion();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (reduce) return undefined;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % outcomes.length), 3200);
+    return () => clearInterval(timer);
+  }, [reduce]);
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden opacity-40 sm:block">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-        {links.map(([x, y]) => (
-          <line key={`${x}-${y}`} x1={nodes[x][0]} y1={nodes[x][1]} x2={nodes[y][0]} y2={nodes[y][1]} stroke="rgba(59,130,246,0.55)" strokeWidth="1" vectorEffect="non-scaling-stroke" className="dash-flow" />
-        ))}
-      </svg>
-      {nodes.map(([x, y], i) => (
-        <span
-          key={i}
-          className={`node-pulse absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${i % 4 === 0 ? 'bg-success shadow-[0_0_10px_var(--color-success)]' : 'bg-primary-text shadow-[0_0_10px_var(--color-blue)]'}`}
-          style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -0.5}s` }}
-        />
-      ))}
-    </div>
+    <span className="block min-h-[1.15em]">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={index} className="text-gradient inline-block" initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -22, filter: 'blur(8px)' }} transition={{ duration: 0.4 }}>
+          {outcomes[index]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
   );
 }
-
-// Small twinkling stars echo the sparkles in the SkyTech logo.
-const stars = [
-  { x: '94%', y: '11%', size: 16, tone: 'text-primary' },
-  { x: '52%', y: '5%', size: 10, tone: 'text-ink' },
-  { x: '97%', y: '56%', size: 12, tone: 'text-ink' },
-  { x: '78%', y: '90%', size: 10, tone: 'text-primary-text' },
-];
 
 const item = {
   hidden: { opacity: 0, y: 20 },
@@ -43,100 +36,52 @@ const item = {
 };
 
 export default function Hero() {
-  const ref = useRef(null);
-
-  // Lights up the background grid around the cursor (CSS variables, no re-render).
-  const onMove = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty('--gx', `${e.clientX - r.left}px`);
-    ref.current.style.setProperty('--gy', `${e.clientY - r.top}px`);
-  };
-
   return (
-    <section
-      ref={ref}
-      onPointerMove={onMove}
-      className="relative isolate overflow-hidden pb-16 pt-12 sm:pb-24 sm:pt-20 lg:pt-24"
-    >
-      <SectionBackdrop variant="hero" />
+    <section className="relative isolate overflow-hidden pt-10 lg:pt-12">
       <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="grid-fade pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="grid-glow pointer-events-none absolute inset-0" />
-      <NetworkNodes />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {stars.map((st, i) => (
-          <svg
-            key={i}
-            viewBox="0 0 24 24"
-            className={`twinkle absolute fill-current ${st.tone}`}
-            style={{ left: st.x, top: st.y, width: st.size, height: st.size, animationDelay: `${i * -0.9}s` }}
-          >
-            <path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z" />
-          </svg>
-        ))}
-      </div>
+      <div aria-hidden="true" className="cyber-floor pointer-events-none absolute inset-x-0 bottom-0 h-72" />
+      <NetworkCanvas className="opacity-70" />
 
-      <Container className="relative grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8">
-        <motion.div
-          initial="hidden"
-          animate="show"
-          variants={{ show: { transition: { staggerChildren: 0.1 } } }}
-        >
-          <motion.p
-            variants={item}
-            className="glass inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-1.5 text-sm text-ink/80"
-          >
-            <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+      <Container className="relative grid items-center gap-10 pb-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
+        <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
+          <motion.p variants={item} className="glass inline-flex items-center gap-2.5 rounded-full border border-success/30 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-ink/80">
+            <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
             </span>
             {site.status}
           </motion.p>
 
-          <motion.h1
-            variants={item}
-            className="mt-6 text-balance text-[clamp(2.25rem,6.5vw,4.5rem)] font-bold leading-[1.05]"
-          >
-            We build web and software products that <span className="text-gradient">grow your business.</span>
+          <motion.h1 variants={item} className="mt-5 text-[clamp(2.1rem,4.4vw,3.6rem)] font-bold leading-[1.1]">
+            <span className="sr-only">{site.tagline}</span>
+            <span aria-hidden="true">
+              We build web and software to help you
+              <Outcome />
+            </span>
           </motion.h1>
 
-          <motion.p variants={item} className="mt-6 max-w-xl text-lg text-muted sm:text-xl">
-            {site.valueProp}
-          </motion.p>
+          <motion.p variants={item} className="mt-4 max-w-xl text-base text-muted sm:text-lg">{site.valueProp}</motion.p>
 
-          <motion.div variants={item} className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <motion.div variants={item} className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button to="/contact" className="px-7 py-3.5 text-base">
               Start Your Project <ArrowRight size={18} aria-hidden="true" />
             </Button>
             <Button to="/portfolio" variant="secondary" className="px-7 py-3.5 text-base">View Our Work</Button>
           </motion.div>
 
-          <motion.p variants={item} className="mt-8 text-sm text-muted">{site.trustLine}</motion.p>
+          <motion.p variants={item} className="mt-6 flex items-start gap-2 font-mono text-xs text-muted sm:text-sm">
+            <span aria-hidden="true" className="text-success">$</span>
+            <span>{site.trustLine}<span aria-hidden="true" className="caret ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 bg-success/80" /></span>
+          </motion.p>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
-        >
-          <div className="relative">
-            <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 lg:block">
-              <svg viewBox="0 0 400 400" className="h-full w-full opacity-70">
-                <g className="orbit-spin" style={{ '--d': '70s', transformOrigin: '200px 200px' }}>
-                  <circle cx="200" cy="200" r="192" fill="none" stroke="rgba(96,165,250,.28)" strokeWidth="1" strokeDasharray="2 9" />
-                  <circle cx="200" cy="8" r="3.5" fill="#93C5FD" className="node-pulse" style={{ transformOrigin: '200px 8px' }} />
-                </g>
-                <g className="orbit-spin-rev" style={{ '--d': '48s', transformOrigin: '200px 200px' }}>
-                  <circle cx="200" cy="200" r="158" fill="none" stroke="rgba(59,130,246,.35)" strokeWidth="1.2" strokeDasharray="50 20 6 20" />
-                  <circle cx="358" cy="200" r="3" fill="#34D399" className="node-pulse" style={{ transformOrigin: '358px 200px' }} />
-                </g>
-              </svg>
-            </div>
-            <div aria-hidden="true" className="pointer-events-none absolute -inset-8 -z-10 rounded-[3rem]" style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--color-blue) 24%, transparent), transparent)' }} />
-            <HeroVisual />
-          </div>
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: 'easeOut' }} className="min-w-0">
+          <HeroVisual />
         </motion.div>
       </Container>
+
+      <HeroTelemetry />
     </section>
   );
 }
