@@ -11,7 +11,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "framer-motion";
 import {
   Activity,
-  ArrowUpRight,
   Bell,
   Briefcase,
   ExternalLink,
@@ -24,6 +23,8 @@ import {
   Palette,
   MousePointer2,
   FolderLock,
+  Mail,
+  MessageCircle,
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext";
@@ -110,8 +111,10 @@ const navGroups = [
     items: [
       { to: "/admin/work", label: "Work Hub", icon: Briefcase, work: true },
       { to: "/admin/vault", label: "My Vault", icon: FolderLock },
-      // These open the platform itself in a new tab.
-      ...platforms.map((p) => ({ href: p.url, label: p.name, brand: p.icon, id: p.id })),
+      { to: "/admin/gmail", label: "Gmail inbox", icon: Mail, gmail: true },
+      { to: "/admin/whatsapp", label: "WhatsApp", icon: MessageCircle },
+      // Each platform has its own page here, with a button that opens the real site.
+      ...platforms.map((p) => ({ to: `/admin/hub/${p.id}`, label: p.name, brand: p.icon, id: p.id })),
     ],
   },
   {
@@ -153,7 +156,7 @@ function WelcomeMarquee() {
 }
 
 function Sidebar({ onNavigate }) {
-  const { unread, online, workUnread } = useNotifications();
+  const { unread, online, workUnread, mail } = useNotifications();
   const workTotal = Object.values(workUnread).reduce((a, b) => a + b, 0);
   const { admin } = useAuth();
   return (
@@ -171,22 +174,7 @@ function Sidebar({ onNavigate }) {
               {group.title}
             </p>
             <div className="space-y-1">
-              {group.items.map(({ to, href, label, icon: Icon, brand, badge, live, id, work }) => href ? (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-all duration-200 hover:translate-x-0.5 hover:bg-white/5 hover:text-ink"
-                >
-                  <BrandGlyph icon={brand} size={18} />
-                  <span className="flex-1">{label}</span>
-                  {workUnread[id] > 0 && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">{workUnread[id]}</span>
-                  )}
-                  <ArrowUpRight size={14} aria-hidden="true" className="opacity-50 group-hover:opacity-100" />
-                </a>
-              ) : (
+              {group.items.map(({ to, label, icon: Icon, brand, badge, live, id, work, gmail }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -199,8 +187,13 @@ function Sidebar({ onNavigate }) {
                     }`
                   }
                 >
-                  <Icon size={18} aria-hidden="true" />
+                  {brand ? <BrandGlyph icon={brand} size={18} /> : <Icon size={18} aria-hidden="true" />}
                   <span className="flex-1">{label}</span>
+                  {(workUnread[id] > 0 || (gmail && mail?.inboxUnread > 0)) && (
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">
+                      {gmail ? (mail.inboxUnread > 99 ? "99+" : mail.inboxUnread) : workUnread[id]}
+                    </span>
+                  )}
                   {work && workTotal > 0 && (
                     <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">{workTotal}</span>
                   )}

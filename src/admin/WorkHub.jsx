@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Bell, BookMarked, Mail, Star } from 'lucide-react';
-import { platforms } from '../config/workLinks';
+import { mailPlatforms, platforms } from '../config/workLinks';
+import { ConnectGmail, MailRow } from './MailParts';
 import { useNotifications } from './NotificationsContext';
 import BrandIcon from './BrandIcon';
 import { btnGhost, cardClass, Skeleton, timeAgo } from './ui';
@@ -36,7 +38,7 @@ function Hero({ total }) {
             LIVE WORKSPACE
           </p>
           <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-5xl">Work Hub</h1>
-          <p className="mt-3 max-w-md text-sm text-white/70 sm:text-base">Upwork, Indeed, WorkIndia, Apna and GitHub in one command centre.</p>
+          <p className="mt-3 max-w-md text-sm text-white/70 sm:text-base">Upwork, Indeed, Naukri, Apna, LinkedIn, WorkIndia and GitHub in one command centre.</p>
           <motion.p key={total} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 flex items-center gap-3">
             <span className="text-5xl font-bold tabular-nums">{total}</span>
             <span className="text-sm text-white/60">unread<br />alerts</span>
@@ -75,7 +77,7 @@ function PlatformCard({ platform, unread, index }) {
               </motion.span>
             )}
           </div>
-          <h2 className="relative mt-5 text-2xl font-semibold">{platform.name}</h2>
+          <h2 className="relative mt-5 text-2xl font-semibold"><Link to={`/admin/hub/${platform.id}`} className="hover:text-primary">{platform.name}</Link></h2>
           <p className="relative mt-1 text-sm text-muted">{platform.tagline}</p>
           <div className="relative mt-5 flex flex-wrap gap-2">
             {platform.links.map((l) => (
@@ -83,16 +85,19 @@ function PlatformCard({ platform, unread, index }) {
             ))}
           </div>
           <div className="flex-1" />
-          <a href={platform.url} {...external} className="btn-shine relative mt-6 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-95" style={{ background: `linear-gradient(135deg, ${platform.color}, color-mix(in srgb, ${platform.color} 55%, #000))` }}>
-            {platform.action} <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          <div className="relative mt-6 grid grid-cols-2 gap-2">
+            <Link to={`/admin/hub/${platform.id}`} className={`${btnGhost} py-3!`}>View details</Link>
+            <a href={platform.url} {...external} className="btn-shine inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-95" style={{ background: `linear-gradient(135deg, ${platform.color}, color-mix(in srgb, ${platform.color} 55%, #000))` }}>
+              Open tool <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </article>
     </motion.div>
   );
 }
 
-const tabs = [{ id: 'all', name: 'All' }, byId.upwork, byId.indeed, byId.workindia, byId.apna];
+const tabs = [{ id: 'all', name: 'All' }, ...mailPlatforms];
 
 function MailFeed({ mail }) {
   const [tab, setTab] = useState('all');
@@ -114,43 +119,19 @@ function MailFeed({ mail }) {
       </div>
 
       {mail.failed || !mail.connected ? (
-        <div className="p-5 text-sm">
-          <p className="font-semibold">Connect Gmail to see Upwork, Indeed, WorkIndia and Apna alerts here</p>
-          <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
-            <li>Turn on 2-Step Verification for the Gmail account that receives these alerts.</li>
-            <li>Create a Google <strong>app password</strong>.</li>
-            <li>In your backend settings add <code>ALERTS_GMAIL_USER</code> and <code>ALERTS_GMAIL_APP_PASSWORD</code>.</li>
-            <li>Redeploy the backend.</li>
-          </ol>
-          <a href="https://myaccount.google.com/apppasswords" {...external} className={`${btnGhost} mt-4`}>Create app password <ArrowUpRight size={14} aria-hidden="true" /></a>
-          {(mail.error || mail.failed) && <p role="alert" className="mt-3 text-primary-text">{mail.error || mail.failed}</p>}
-        </div>
+        <ConnectGmail mail={mail} />
       ) : items.length === 0 ? (
-        <p className="px-5 py-14 text-center text-sm text-muted">No alerts in the last 30 days.</p>
+        <p className="px-5 py-14 text-center text-sm text-muted">No alerts in the last 90 days.</p>
       ) : (
         <ul className="max-h-[30rem] overflow-y-auto">
-          <AnimatePresence mode="popLayout" initial>
-            {items.map((m, i) => (
-              <motion.li key={m.id} layout initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ delay: Math.min(i, 8) * 0.05 }} className="border-b border-line last:border-0">
-                <a href={m.url} {...external} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-primary/5">
-                  <BrandIcon platform={byId[m.source]} size={16} className="p-2.5! transition-transform group-hover:scale-110" />
-                  <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-sm ${m.unread ? 'font-semibold' : 'text-muted'}`}>{m.subject}</span>
-                    <span className="block truncate text-xs text-muted">{m.from} · {timeAgo(m.date)}</span>
-                  </span>
-                  {m.unread && <span aria-label="Unread" className="size-2.5 shrink-0 rounded-full" style={{ background: byId[m.source].color }} />}
-                  <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
-                </a>
-              </motion.li>
-            ))}
-          </AnimatePresence>
+          {items.map((m, i) => <MailRow key={m.id} item={m} index={i} />)}
         </ul>
       )}
     </section>
   );
 }
 
-function GitHubPanel({ data }) {
+export function GitHubPanel({ data }) {
   if (!data) return <Skeleton className="h-72 w-full" />;
   if (data.failed) return <p role="alert" className={`${cardClass} p-5 text-sm`}>GitHub data could not be loaded: {data.failed}</p>;
   const { profile, repos, notifications, connected, error } = data;

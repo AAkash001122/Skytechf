@@ -32,14 +32,18 @@ export const platforms = [
     ],
   },
   {
-    id: 'workindia',
-    name: 'WorkIndia',
-    tagline: 'Jobs and hiring across India',
-    color: '#0F9D8A',
-    icon: { text: 'WI' }, // no official logo file, so letters are used
-    url: 'https://www.workindia.in/',
-    action: 'Open WorkIndia',
-    links: [],
+    id: 'naukri',
+    name: 'Naukri',
+    tagline: 'Jobs, recruiter messages and applications',
+    color: '#275DF5',
+    icon: { text: 'N' }, // no official logo file, so letters are used
+    url: 'https://www.naukri.com/mnjuser/profile',
+    action: 'Open my profile',
+    links: [
+      { label: 'Home', url: 'https://www.naukri.com/mnjuser/homepage' },
+      { label: 'Recommended jobs', url: 'https://www.naukri.com/mnjuser/recommendedjobs' },
+      { label: 'Inbox', url: 'https://www.naukri.com/mnjuser/inbox' },
+    ],
   },
   {
     id: 'apna',
@@ -47,9 +51,34 @@ export const platforms = [
     tagline: 'Job search, hiring and professional network',
     color: '#7B4DE0',
     icon: { text: 'a' },
-    url: 'https://apna.co/',
-    action: 'Open Apna',
+    url: 'https://apna.co/profile',
+    action: 'Open my profile',
     links: [{ label: 'Jobs', url: 'https://apna.co/jobs' }],
+  },
+  {
+    id: 'linkedin',
+    name: 'LinkedIn',
+    tagline: 'Network, messages and job applications',
+    color: '#0A66C2',
+    icon: { text: 'in' },
+    url: 'https://www.linkedin.com/in/me/', // LinkedIn redirects this to the signed-in profile
+    action: 'Open my profile',
+    links: [
+      { label: 'Messages', url: 'https://www.linkedin.com/messaging/' },
+      { label: 'Notifications', url: 'https://www.linkedin.com/notifications/' },
+      { label: 'Jobs', url: 'https://www.linkedin.com/jobs/' },
+      { label: 'My network', url: 'https://www.linkedin.com/mynetwork/' },
+    ],
+  },
+  {
+    id: 'workindia',
+    name: 'WorkIndia',
+    tagline: 'Jobs and hiring across India',
+    color: '#0F9D8A',
+    icon: { text: 'WI' },
+    url: 'https://www.workindia.in/',
+    action: 'Open WorkIndia',
+    links: [],
   },
   {
     id: 'github',
@@ -67,3 +96,6 @@ export const platforms = [
     ],
   },
 ];
+
+/** Platforms whose activity is read from Gmail (GitHub has its own API). */
+export const mailPlatforms = platforms.filter((p) => p.id !== 'github');

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { platforms } from '../config/workLinks';
+import { mailPlatforms, platforms } from '../config/workLinks';
 import { api } from './api';
 
 const NotificationsContext = createContext(null);
@@ -44,7 +44,7 @@ export function NotificationsProvider({ enabled = true, children }) {
   const [sound, setSound] = useState(() => localStorage.getItem('skytech-alert-sound') !== 'off');
   const soundOn = useRef(sound);
   const [github, setGithub] = useState(null); // Work Hub data; null until loaded
-  const [mail, setMail] = useState(null); // Upwork and Indeed alerts
+  const [mail, setMail] = useState(null); // Gmail: job platform mails and the latest inbox
   const seenMail = useRef(null); // null until the first fetch, so old mail does not pop up
   const seen = useRef(null); // ids already known; null until the first fetch so old unread messages do not toast
 
@@ -114,9 +114,21 @@ export function NotificationsProvider({ enabled = true, children }) {
         .then((d) => {
           setMail(d);
           if (!d.connected) return;
-          const fresh = seenMail.current && d.items.find((m) => m.unread && !seenMail.current.has(m.id));
-          if (fresh) setVisitAlert({ title: `New ${platforms.find((p) => p.id === fresh.source)?.name ?? 'job'} alert`, text: fresh.subject, to: '/admin/work' });
-          seenMail.current = new Set(d.items.map((m) => m.id));
+          const all = [...(d.items ?? []), ...(d.inbox ?? [])];
+          const fresh = seenMail.current && all.find((m) => m.unread && !seenMail.current.has(m.id));
+          if (fresh) {
+            const platform = platforms.find((p) => p.id === fresh.source);
+            setVisitAlert({
+              title: platform ? `New ${platform.name} alert` : `New mail from ${fresh.from}`,
+              text: fresh.subject,
+              to: platform ? `/admin/hub/${platform.id}` : '/admin/gmail',
+            });
+            if (soundOn.current) chime();
+            if (document.hidden && window.Notification?.permission === 'granted') {
+              new window.Notification(platform ? `New ${platform.name} alert` : `New mail from ${fresh.from}`, { body: fresh.subject, tag: 'skytech-mail' });
+            }
+          }
+          seenMail.current = new Set(all.map((m) => m.id));
         })
         .catch((e) => setMail((m) => m ?? { failed: e.message, items: [] }));
     };
@@ -139,7 +151,7 @@ export function NotificationsProvider({ enabled = true, children }) {
 
   const workUnread = useMemo(() => {
     const count = (source) => mail?.items?.filter((m) => m.source === source && m.unread).length ?? 0;
-    return { upwork: count('upwork'), indeed: count('indeed'), workindia: count('workindia'), apna: count('apna'), github: github?.notifications?.length ?? 0 };
+    return { ...Object.fromEntries(mailPlatforms.map((p) => [p.id, count(p.id)])), github: github?.notifications?.length ?? 0 };
   }, [mail, github]);
 
   const unseenVisits = visits.filter((v) => new Date(v.startedAt).getTime() > seenAt).length;
