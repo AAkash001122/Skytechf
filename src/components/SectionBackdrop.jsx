@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
+import useLite from '../hooks/useLite';
 import Terminal, { scriptBuild, scriptCloud, scriptScan, scriptSecurity } from './welcome/Terminal';
 
 /**
@@ -249,7 +250,21 @@ function TerminalPanel({ script, title, active, reduce, className }) {
   );
 }
 
+/** Phones get one still picture: no moving layers, so scrolling stays light. */
+function StillBackdrop() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: 'radial-gradient(70% 40% at 80% 15%, rgba(37,99,235,.18), transparent), radial-gradient(70% 40% at 10% 85%, rgba(30,64,175,.20), transparent)' }}>
+      <div className="dot-grid absolute inset-0 opacity-[0.18]" />
+    </div>
+  );
+}
+
 export default function SectionBackdrop({ variant }) {
+  const lite = useLite();
+  return lite ? <StillBackdrop /> : <MovingBackdrop variant={variant} />;
+}
+
+function MovingBackdrop({ variant }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const wide = useWide();

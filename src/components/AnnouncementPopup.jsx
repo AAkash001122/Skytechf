@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, X } from 'lucide-react';
 import { styleOf } from '../config/announcements';
+import useLite from '../hooks/useLite';
 import BinaryRain from './welcome/BinaryRain';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
@@ -56,6 +57,7 @@ function Boot({ step, color }) {
 
 function Card({ item, onClose }) {
   const reduce = useReducedMotion();
+  const lite = useLite();
   const style = styleOf(item.style);
   const [titleDone, setTitleDone] = useState(false);
   const [boot, setBoot] = useState(0);
@@ -81,12 +83,12 @@ function Card({ item, onClose }) {
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
       <motion.div className="absolute inset-0 bg-[#02050d]/85" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-        <BinaryRain animate={!reduce} density={0.55} blueRatio={0.45} className="opacity-35" />
+        {!lite && <BinaryRain animate={!reduce} density={0.55} blueRatio={0.45} className="opacity-35" />}
         <div className="grid-fade absolute inset-0 opacity-25" />
       </motion.div>
       {!reduce && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {Array.from({ length: 18 }, (_, i) => (
+          {Array.from({ length: lite ? 7 : 18 }, (_, i) => (
             <motion.span key={i} className="absolute -top-8" style={{ left: `${(i * 37) % 100}%`, fontSize: 12 + (i % 4) * 5, color: i % 2 ? style.from : style.to }} initial={{ y: 0, opacity: 0 }} animate={{ y: '105vh', rotate: 360, opacity: [0, 1, 1, 0] }} transition={{ duration: 5 + (i % 5), delay: (i % 7) * 0.45, repeat: Infinity, ease: 'linear' }}>
               {style.bits[i % style.bits.length]}
             </motion.span>

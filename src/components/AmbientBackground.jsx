@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import useLite from '../hooks/useLite';
 import BinaryRain from './welcome/BinaryRain';
 import { CircuitBackdrop } from './welcome/WelcomeIntro';
 
@@ -11,6 +12,7 @@ import { CircuitBackdrop } from './welcome/WelcomeIntro';
  */
 export default function AmbientBackground() {
   const reduce = useReducedMotion();
+  const lite = useLite();
   const [wide, setWide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -18,6 +20,9 @@ export default function AmbientBackground() {
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
+  if (lite) {
+    return <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" style={{ background: 'radial-gradient(80% 45% at 15% 20%, color-mix(in srgb, var(--color-blue) 12%, transparent), transparent), radial-gradient(70% 40% at 90% 70%, color-mix(in srgb, var(--color-primary) 7%, transparent), transparent)' }} />;
+  }
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div

@@ -433,3 +433,13 @@ html[data-cursor='name'] :is(input:not([type='checkbox'], [type='radio'], [type=
   animation: shimmer 4s linear infinite;
 }
 .admin-main h1.flex::after { margin-left: -0.55rem; }
+
+/* Phones and tablets: stop the large always-moving layers and the frosted-glass blur, which use up graphics memory. */
+@media (max-width: 767px), (pointer: coarse) {
+  .orb-a, .orb-b, .pulse-glow, .sweep, .scan-sweep, .stream-fall, .drift-up, .p-drift, .grid-slide, .scan-line, .hud-frame,
+  .cyber-floor::before, .section-rule::after { animation: none !important; }
+  .stream-fall, .scan-sweep, .scan-line, .section-rule::after { display: none; }
+  .glass { backdrop-filter: none; background-color: color-mix(in srgb, var(--color-surface) 92%, transparent); }
+  .backdrop-blur { backdrop-filter: none !important; }
+  .will-change-transform, .tilt { will-change: auto; }
+}
