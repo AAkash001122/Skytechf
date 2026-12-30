@@ -9,6 +9,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { site, whatsappLink } from "../config/site";
+import { projects } from "../config/projects";
 import { useNotifications } from "../admin/NotificationsContext";
 import { BrandIcon } from "./Icon";
 import { Container } from "./Section";
@@ -46,6 +47,7 @@ function Column({ title, children, className = "" }) {
 const company = [
   { label: "Home", to: "/" },
   { label: "About", to: "/about" },
+  { label: "Our Work", to: "/portfolio" },
   { label: "Career", to: "/career" },
   { label: "Contact", to: "/contact" },
 ];
@@ -209,7 +211,22 @@ export default function Footer() {
           </div>
         </motion.div>
 
-        <div className="mt-12 flex flex-col-reverse items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
+        <nav aria-label="Websites we have built" className="mt-10 border-t border-line pt-6">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-ink">
+            <span aria-hidden="true" className="text-accent-text">/ </span>Websites we have built
+          </p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {projects.map((p) => (
+              <li key={p.slug}>
+                <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-ink/15 px-3.5 py-1.5 text-xs text-muted transition-all hover:-translate-y-0.5 hover:border-accent hover:text-ink">
+                  {p.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="mt-6 flex flex-col-reverse items-center justify-between gap-4 border-t border-line pt-6 sm:flex-row">
           <div className="flex items-center gap-3">
             <p className="text-center text-xs text-muted sm:text-left">
               © {new Date().getFullYear()} {site.name}. All rights reserved. We record visit details, including IP address and device, for security and analytics, and delete them after 90 days.

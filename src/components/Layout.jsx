@@ -11,7 +11,7 @@ import { usePalette } from '../theme/PaletteContext';
 import useVisitorTracking from '../hooks/useVisitorTracking';
 
 export default function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { palette } = usePalette();
   // The light/dark button belongs to the default colours; an admin-chosen colour theme defines its own background.
   const custom = palette !== 'default';
@@ -23,7 +23,17 @@ export default function Layout() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) return undefined;
+    // The page is loaded on demand, so wait for the linked block to appear before scrolling to it.
+    let tries = 0;
+    const timer = setInterval(() => {
+      const target = document.getElementById(hash.slice(1));
+      tries += 1;
+      if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (target || tries > 30) clearInterval(timer);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [pathname, hash]);
 
   return (
     <>

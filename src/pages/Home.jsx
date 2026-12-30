@@ -11,6 +11,7 @@ import SystemHub from '../components/home/SystemHub';
 import Why from '../components/home/Why';
 import Engagement from '../components/home/Engagement';
 import Faq from '../components/home/Faq';
+import WorkShowcase from '../components/home/WorkShowcase';
 
 export default function Home() {
   return (
@@ -32,6 +33,8 @@ export default function Home() {
           <Button to="/services" variant="secondary">All services <ArrowRight size={16} aria-hidden="true" /></Button>
         </div>
       </Section>
+
+      <WorkShowcase />
 
       <Process />
 
