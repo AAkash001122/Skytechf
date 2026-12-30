@@ -32,6 +32,26 @@ export const platforms = [
     ],
   },
   {
+    id: 'workindia',
+    name: 'WorkIndia',
+    tagline: 'Jobs and hiring across India',
+    color: '#0F9D8A',
+    icon: { text: 'WI' }, // no official logo file, so letters are used
+    url: 'https://www.workindia.in/',
+    action: 'Open WorkIndia',
+    links: [],
+  },
+  {
+    id: 'apna',
+    name: 'Apna',
+    tagline: 'Job search, hiring and professional network',
+    color: '#7B4DE0',
+    icon: { text: 'a' },
+    url: 'https://apna.co/',
+    action: 'Open Apna',
+    links: [{ label: 'Jobs', url: 'https://apna.co/jobs' }],
+  },
+  {
     id: 'github',
     name: 'GitHub',
     tagline: 'Code, repositories and notifications',

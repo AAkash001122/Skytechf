@@ -32,6 +32,7 @@ import { excludeThisBrowser } from "../analytics/track";
 import { platforms } from "../config/workLinks";
 import Logo from "../components/Logo";
 import AlertCenter from "./AlertCenter";
+import { BrandGlyph } from "./BrandIcon";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
 import BinaryRain from "../components/welcome/BinaryRain";
 import { CloudDiagram } from "../components/SectionBackdrop";
@@ -153,7 +154,7 @@ function WelcomeMarquee() {
 
 function Sidebar({ onNavigate }) {
   const { unread, online, workUnread } = useNotifications();
-  const workTotal = workUnread.upwork + workUnread.indeed + workUnread.github;
+  const workTotal = Object.values(workUnread).reduce((a, b) => a + b, 0);
   const { admin } = useAuth();
   return (
     <div className="flex h-full flex-col">
@@ -178,7 +179,7 @@ function Sidebar({ onNavigate }) {
                   rel="noopener noreferrer"
                   className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted transition-all duration-200 hover:translate-x-0.5 hover:bg-white/5 hover:text-ink"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={brand.path} /></svg>
+                  <BrandGlyph icon={brand} size={18} />
                   <span className="flex-1">{label}</span>
                   {workUnread[id] > 0 && (
                     <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-bg">{workUnread[id]}</span>

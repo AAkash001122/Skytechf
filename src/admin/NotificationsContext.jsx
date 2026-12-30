@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { platforms } from '../config/workLinks';
 import { api } from './api';
 
 const NotificationsContext = createContext(null);
@@ -114,7 +115,7 @@ export function NotificationsProvider({ enabled = true, children }) {
           setMail(d);
           if (!d.connected) return;
           const fresh = seenMail.current && d.items.find((m) => m.unread && !seenMail.current.has(m.id));
-          if (fresh) setVisitAlert({ title: `New ${fresh.source === 'upwork' ? 'Upwork' : 'Indeed'} alert`, text: fresh.subject, to: '/admin/work' });
+          if (fresh) setVisitAlert({ title: `New ${platforms.find((p) => p.id === fresh.source)?.name ?? 'job'} alert`, text: fresh.subject, to: '/admin/work' });
           seenMail.current = new Set(d.items.map((m) => m.id));
         })
         .catch((e) => setMail((m) => m ?? { failed: e.message, items: [] }));
@@ -138,7 +139,7 @@ export function NotificationsProvider({ enabled = true, children }) {
 
   const workUnread = useMemo(() => {
     const count = (source) => mail?.items?.filter((m) => m.source === source && m.unread).length ?? 0;
-    return { upwork: count('upwork'), indeed: count('indeed'), github: github?.notifications?.length ?? 0 };
+    return { upwork: count('upwork'), indeed: count('indeed'), workindia: count('workindia'), apna: count('apna'), github: github?.notifications?.length ?? 0 };
   }, [mail, github]);
 
   const unseenVisits = visits.filter((v) => new Date(v.startedAt).getTime() > seenAt).length;

@@ -36,7 +36,7 @@ function Hero({ total }) {
             LIVE WORKSPACE
           </p>
           <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-5xl">Work Hub</h1>
-          <p className="mt-3 max-w-md text-sm text-white/70 sm:text-base">Upwork, Indeed and GitHub, with every new alert, in one command centre.</p>
+          <p className="mt-3 max-w-md text-sm text-white/70 sm:text-base">Upwork, Indeed, WorkIndia, Apna and GitHub in one command centre.</p>
           <motion.p key={total} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mt-6 flex items-center gap-3">
             <span className="text-5xl font-bold tabular-nums">{total}</span>
             <span className="text-sm text-white/60">unread<br />alerts</span>
@@ -48,8 +48,8 @@ function Hero({ total }) {
           <div className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-2xl bg-white/10 backdrop-blur"><Bell size={26} /></div>
           <div className="hub-orbit absolute inset-0">
             {platforms.map((p, i) => (
-              <div key={p.id} className="absolute inset-0" style={{ transform: `rotate(${i * 120}deg)` }}>
-                <div className="absolute -top-6 left-1/2 -translate-x-1/2" style={{ transform: `rotate(${-i * 120}deg)` }}>
+              <div key={p.id} className="absolute inset-0" style={{ transform: `rotate(${(i * 360) / platforms.length}deg)` }}>
+                <div className="absolute -top-6 left-1/2 -translate-x-1/2" style={{ transform: `rotate(${(-i * 360) / platforms.length}deg)` }}>
                   <div className="hub-orbit-back"><BrandIcon platform={p} size={20} /></div>
                 </div>
               </div>
@@ -92,7 +92,7 @@ function PlatformCard({ platform, unread, index }) {
   );
 }
 
-const tabs = [{ id: 'all', name: 'All' }, byId.upwork, byId.indeed];
+const tabs = [{ id: 'all', name: 'All' }, byId.upwork, byId.indeed, byId.workindia, byId.apna];
 
 function MailFeed({ mail }) {
   const [tab, setTab] = useState('all');
@@ -102,8 +102,8 @@ function MailFeed({ mail }) {
   return (
     <section className={`${cardClass} overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-        <h2 className="flex items-center gap-2 text-lg font-semibold"><Mail size={18} aria-hidden="true" className="text-primary" /> Upwork and Indeed alerts</h2>
-        <div role="tablist" aria-label="Filter alerts" className="flex gap-1 rounded-full border border-line p-1">
+        <h2 className="flex items-center gap-2 text-lg font-semibold"><Mail size={18} aria-hidden="true" className="text-primary" /> Job alerts</h2>
+        <div role="tablist" aria-label="Filter alerts" className="flex flex-wrap gap-1 rounded-2xl border border-line p-1">
           {tabs.map((t) => (
             <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold ${tab === t.id ? 'text-bg' : 'text-muted'}`}>
               {tab === t.id && <motion.span layoutId="hub-tab" className="absolute inset-0 rounded-full bg-primary" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
@@ -115,7 +115,7 @@ function MailFeed({ mail }) {
 
       {mail.failed || !mail.connected ? (
         <div className="p-5 text-sm">
-          <p className="font-semibold">Connect Gmail to see Upwork and Indeed alerts here</p>
+          <p className="font-semibold">Connect Gmail to see Upwork, Indeed, WorkIndia and Apna alerts here</p>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
             <li>Turn on 2-Step Verification for the Gmail account that receives these alerts.</li>
             <li>Create a Google <strong>app password</strong>.</li>
@@ -213,7 +213,7 @@ function GitHubPanel({ data }) {
 export default function WorkHub() {
   const { github, mail, workUnread } = useNotifications();
   const reduce = useReducedMotion();
-  const total = workUnread.upwork + workUnread.indeed + workUnread.github;
+  const total = Object.values(workUnread).reduce((a, b) => a + b, 0);
   return (
     <div className={reduce ? '[&_*]:!transform-none' : undefined}>
       <Hero total={total} />
