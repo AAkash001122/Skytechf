@@ -210,8 +210,20 @@ export default function CustomCursor() {
       const cy = y + height / 2;
       ctx.shadowColor = color;
       ctx.shadowBlur = 14;
-      if (emblem.complete && emblem.naturalWidth) ctx.drawImage(emblem, cx - 19, cy - 19, 38, 38);
+      if (emblem.complete && emblem.naturalWidth) ctx.drawImage(emblem, cx - 20, cy - 20, 40, 40);
       ctx.shadowBlur = 0;
+      // A glint of light sweeping across the medal every few seconds.
+      const sweep = (clock % 2600) / 900;
+      if (sweep < 1) {
+        const gx = cx - 30 + sweep * 60;
+        const glintLight = ctx.createLinearGradient(gx - 9, cy - 9, gx + 9, cy + 9);
+        glintLight.addColorStop(0, 'rgba(255,255,255,0)');
+        glintLight.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+        glintLight.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = glintLight;
+        circle(cx, cy, 19);
+        ctx.fill();
+      }
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
