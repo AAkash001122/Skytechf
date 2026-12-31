@@ -5,7 +5,7 @@ import { site } from '../../config/site';
 import useLite from '../../hooks/useLite';
 import { Container } from '../Section';
 import Button from '../Button';
-import HeroVisual from './HeroVisual';
+import MedalStage from '../MedalStage';
 import HeroTelemetry from './HeroTelemetry';
 import NetworkCanvas from './NetworkCanvas';
 
@@ -24,7 +24,7 @@ function Outcome() {
   return (
     <span className="block min-h-[1.15em]">
       <AnimatePresence mode="wait" initial={false}>
-        <motion.span key={index} className="text-gradient inline-block" initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -22, filter: 'blur(8px)' }} transition={{ duration: 0.4 }}>
+        <motion.span key={index} className="text-serif inline-block" initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -22, filter: 'blur(8px)' }} transition={{ duration: 0.4 }}>
           {outcomes[index]}
         </motion.span>
       </AnimatePresence>
@@ -84,7 +84,9 @@ export default function Hero() {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: 'easeOut' }} className="min-w-0">
-          <HeroVisual />
+          <MedalStage />
+          <p className="mt-2 text-center text-2xl font-bold sm:text-3xl">Your idea, <em className="text-serif">without limits.</em></p>
+          <p className="mx-auto mt-2 max-w-sm text-center text-sm text-muted">Design, development and support for your product, in one place.</p>
         </motion.div>
       </Container>
 

@@ -4,6 +4,7 @@ import Section, { SectionHeading } from '../components/Section';
 import Button from '../components/Button';
 import CtaBanner from '../components/CtaBanner';
 import Hero from '../components/home/Hero';
+import HeroVisual from '../components/home/HeroVisual';
 import ServicesNetwork from '../components/home/ServicesNetwork';
 import Process from '../components/home/Process';
 import TechStrip from '../components/home/TechStrip';
@@ -22,6 +23,16 @@ export default function Home() {
         path="/"
       />
       <div id="top"><Hero /></div>
+
+      <Section id="blueprint">
+        <SectionHeading
+          className="mx-auto text-center"
+          eyebrow="Blueprint"
+          title="See what your product is made of"
+          text="Pick what you want to build and look at the three layers behind it."
+        />
+        <div className="mx-auto mt-10 max-w-2xl"><HeroVisual /></div>
+      </Section>
 
       <Section id="services" className="bright-bg" bg="glow">
         <SectionHeading

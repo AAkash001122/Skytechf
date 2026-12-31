@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { usePalette } from '../theme/PaletteContext';
 
 const CLICKABLE = 'a, button, label, select, summary, [role="button"], [role="radio"], [role="tab"]';
-const MONOGRAM = 'AK'; // the founder's mark, shown in the emblem beside the name
 const TEXT_FIELD = 'input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]';
 
 /** The mouse cursor chosen in the admin panel, drawn on a canvas above the page. Mouse devices only. */
@@ -173,8 +172,8 @@ export default function CustomCursor() {
       ctx.font = nameFont;
       const nameWidth = [...name].reduce((sum, c) => sum + ctx.measureText(c).width + gap, 0);
       ctx.font = lineFont;
-      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width + 11)) + 56;
-      const height = 38;
+      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width + 11)) + 58;
+      const height = 40;
       const x = follow.x + 20 + width <= window.innerWidth ? follow.x + 20 : follow.x - width - 14;
       const y = follow.y + 22 + height <= window.innerHeight ? follow.y + 22 : follow.y - height - 16;
 
@@ -202,40 +201,39 @@ export default function CustomCursor() {
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // The AK emblem: a filled hexagon inside a second, slowly turning one.
-      const cx = x + 21;
+      // The AK emblem: a white medal with a monogram (A and K share one stem) inside a turning halo.
+      const cx = x + 22;
       const cy = y + height / 2;
-      const hexagon = (radius, turn) => {
-        ctx.beginPath();
-        for (let i = 0; i < 6; i += 1) {
-          const a = turn + (i * Math.PI) / 3;
-          ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-        }
-        ctx.closePath();
-      };
-      const core = ctx.createLinearGradient(cx - 12, cy - 12, cx + 12, cy + 12);
-      core.addColorStop(0, color);
-      core.addColorStop(1, '#2563eb');
-      hexagon(12.5, -Math.PI / 2);
-      ctx.fillStyle = core;
+      const metalFace = ctx.createLinearGradient(cx - 13, cy - 13, cx + 13, cy + 13);
+      metalFace.addColorStop(0, '#ffffff');
+      metalFace.addColorStop(1, '#cfe3ff');
+      circle(cx, cy, 13.5);
+      ctx.fillStyle = metalFace;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
       ctx.fill();
+      ctx.shadowBlur = 0;
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.7;
-      ctx.setLineDash([9, 6]);
-      hexagon(16, -Math.PI / 2 + clock / 1600);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 17, clock / 600, clock / 600 + Math.PI * 1.25);
       ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 1;
+      ctx.lineJoin = 'round';
+      const letter = (stroke, weight, path) => {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = weight;
+        ctx.beginPath();
+        path.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](cx + px, cy + py));
+        ctx.stroke();
+      };
+      letter('#0b1733', 2.2, [[-7.5, 6], [-0.5, -6.5], [-0.5, 6]]); // A: slanted leg and stem
+      letter('#0b1733', 1.6, [[-4.4, 2], [-0.5, 2]]); // A: crossbar
+      letter('#2563eb', 2.4, [[7, -6.2], [0.3, 0.2], [7.2, 6]]); // K: the two arms
       ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      ctx.font = '900 11px "Segoe UI", system-ui, sans-serif';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(MONOGRAM, cx, cy + 0.5);
       ctx.textAlign = 'left';
 
       // The full name, with a band of colour flowing through the letters.
-      const left = x + 45;
+      const left = x + 47;
       const flow = ctx.createLinearGradient(left, 0, left + nameWidth, 0);
       const peak = (clock % 2400) / 2400;
       flow.addColorStop(0, '#ffffff');

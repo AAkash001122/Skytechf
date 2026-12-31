@@ -559,3 +559,168 @@ main .card-bright {
 @media (prefers-reduced-motion: reduce) {
   .hud-tag b { animation: none; }
 }
+
+/* Serif gradient ending for headlines. */
+.text-serif {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  font-weight: 500;
+  font-style: normal;
+  background: linear-gradient(100deg, var(--color-success), var(--color-primary), var(--color-primary-text), var(--color-blue), var(--color-success)) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+  animation: serif-flow 9s linear infinite;
+}
+@keyframes serif-flow {
+  to { background-position: -220% 0; }
+}
+
+/* Aurora light drifting behind the page. */
+.aurora {
+  position: absolute;
+  pointer-events: none;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  right: -18vmax;
+  top: -26vmax;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-success) 17%, transparent), transparent);
+  animation: aurora-drift 17s ease-in-out infinite alternate;
+}
+.aurora-two {
+  right: auto;
+  left: 18%;
+  top: auto;
+  bottom: -34vmax;
+  background: radial-gradient(closest-side, rgba(99, 72, 255, 0.2), transparent);
+  animation-duration: 23s;
+}
+.aurora-three {
+  right: auto;
+  left: -26vmax;
+  top: 12%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-blue) 20%, transparent), transparent);
+  animation-duration: 29s;
+}
+@keyframes aurora-drift {
+  to { transform: translate3d(-9vmax, 7vmax, 0) scale(1.18); }
+}
+
+/* Medallion stage (components/MedalStage.jsx). */
+.medal-stage {
+  --tx: 0deg;
+  --ty: 0deg;
+  position: relative;
+  width: 100%;
+  max-width: 27rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  perspective: 900px;
+  container-type: inline-size;
+}
+.medal-stage > i,
+.medal-stage > .medal {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.medal-glow {
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-primary) 30%, transparent), transparent);
+  animation: medal-breathe 5s ease-in-out infinite;
+}
+.medal-disc {
+  inset: 8%;
+  background:
+    conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.13), transparent 22% 50%, rgba(255, 255, 255, 0.09), transparent 72%),
+    repeating-radial-gradient(circle, #0b1428 0 3px, #14213d 4px 5px);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.75), inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent);
+  animation: medal-spin 14s linear infinite;
+}
+.medal-halo {
+  inset: 3%;
+  background: conic-gradient(from 0deg, transparent 0 35%, var(--color-success), var(--color-primary) 70%, transparent 78%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: medal-spin 7s linear infinite;
+}
+.medal-halo-two {
+  inset: 16%;
+  background: conic-gradient(from 180deg, transparent 0 55%, var(--color-blue), var(--color-primary) 85%, transparent 92%);
+  animation: medal-spin 5s linear infinite reverse;
+}
+.medal-stage > .medal {
+  inset: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b111f;
+  border: 3px solid #e8f2ff;
+  box-shadow:
+    0 0 0 8px rgba(255, 255, 255, 0.08),
+    0 25px 60px -12px rgba(0, 0, 0, 0.8),
+    0 0 55px -8px var(--color-primary),
+    inset 0 0 34px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  transform: rotateY(var(--tx)) rotateX(var(--ty));
+  transition: transform 0.25s ease-out;
+  overflow: hidden;
+}
+.medal img {
+  mix-blend-mode: lighten;
+  width: 96%;
+  border-radius: 1rem;
+}
+.medal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.2) 50%, transparent 62%) 180% 0 / 250% 100%;
+  animation: medal-glint 4.5s ease-in-out infinite;
+}
+.medal-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.8rem;
+  font-size: clamp(0.68rem, 3.4cqw, 0.82rem);
+  font-weight: 700;
+  color: #eaf2ff;
+  background: rgba(14, 24, 46, 0.92);
+  border: 1px solid rgba(148, 184, 255, 0.22);
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7);
+  animation: medal-float 5s ease-in-out infinite;
+}
+.medal-chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 10px var(--color-primary);
+}
+.medal-chip-0 { left: 0; top: 18%; }
+.medal-chip-1 { right: 0; top: 10%; animation-delay: -1.2s; }
+.medal-chip-2 { left: 2%; bottom: 14%; animation-delay: -2.4s; }
+.medal-chip-3 { right: 0; bottom: 22%; animation-delay: -3.6s; }
+@keyframes medal-spin { to { transform: rotate(360deg); } }
+@keyframes medal-float { 50% { transform: translateY(-10px); } }
+@keyframes medal-breathe { 50% { opacity: 0.55; transform: scale(0.94); } }
+@keyframes medal-glint { 0%, 40% { background-position: 180% 0; } 100% { background-position: -80% 0; } }
+
+/* Phones: the large disc and glows stay still, so scrolling stays light. */
+@media (pointer: coarse) {
+  .medal-disc,
+  .medal-glow,
+  .medal::after,
+  .aurora { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-serif,
+  .aurora,
+  .medal-stage *,
+  .medal::after { animation: none; }
+}

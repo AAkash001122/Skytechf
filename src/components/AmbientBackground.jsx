@@ -1,7 +1,7 @@
 import useLite from '../hooks/useLite';
 import WaveField from './WaveField';
 
-/** Site-wide background: flowing waves over soft glows. Phones get a lighter version of the waves. */
+/** Site-wide background: flowing waves over drifting aurora light. Phones get a lighter version of the waves. */
 export default function AmbientBackground() {
   const lite = useLite();
   if (lite) {
@@ -13,14 +13,9 @@ export default function AmbientBackground() {
   }
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div
-        className="orb-a absolute -left-[15%] top-[10%] h-[60vmax] w-[60vmax] rounded-full will-change-transform"
-        style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--color-blue) 14%, transparent), transparent)' }}
-      />
-      <div
-        className="orb-b absolute -right-[20%] top-[45%] h-[55vmax] w-[55vmax] rounded-full will-change-transform"
-        style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent)' }}
-      />
+      <i className="aurora" />
+      <i className="aurora aurora-two" />
+      <i className="aurora aurora-three" />
       <WaveField />
     </div>
   );

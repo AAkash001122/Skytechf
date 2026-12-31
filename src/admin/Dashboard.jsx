@@ -7,6 +7,7 @@ import { api } from './api';
 import { useNotifications } from './NotificationsContext';
 import { SignatureBadge } from './SystemBadges';
 import SystemMonitor from './SystemMonitor';
+import MedalStage from '../components/MedalStage';
 import { BarChart, Donut, Sparkline } from './Charts';
 import { cardClass, Skeleton, timeAgo } from './ui';
 
@@ -48,7 +49,8 @@ export default function Dashboard() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(37,99,235,.35), transparent)' }} />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(52,211,153,.12), transparent)' }} />
         <div aria-hidden="true" className="scan-line pointer-events-none absolute inset-x-0 top-0 h-12 bg-linear-to-b from-transparent via-blue-400/10 to-transparent motion-reduce:hidden" />
-        <div className="relative">
+        <MedalStage chips={[]} className="!absolute right-6 top-1/2 hidden !w-56 -translate-y-1/2 xl:block" />
+        <div className="relative xl:pr-64">
           <p className="flex items-center gap-2 font-mono text-xs tracking-widest text-success">
             <span aria-hidden="true" className="caret inline-block h-3 w-1.5 bg-success/80" /> $ whoami &mdash; admin session active
           </p>

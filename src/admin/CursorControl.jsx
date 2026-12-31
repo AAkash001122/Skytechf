@@ -35,7 +35,10 @@ function Preview({ id, label }) {
             <motion.span className="absolute -left-1.5 -top-1 size-7 rounded-full border border-dashed border-primary/70" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
             <MousePointer2 size={18} className="relative fill-primary text-white drop-shadow-[0_0_6px_var(--color-primary)]" />
             <span className="absolute left-4 top-5 flex items-center gap-1 overflow-hidden whitespace-nowrap rounded border border-primary/60 bg-[#030712] px-2 py-1 font-mono text-[11px] font-bold text-white shadow-[0_0_10px_var(--color-primary)]">
-              <span className="flex size-5 items-center justify-center bg-gradient-to-br from-primary to-blue text-[9px] font-black text-white [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]">AK</span>
+              <svg viewBox="-12 -12 24 24" className="size-6 rounded-full bg-white" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M-7.5 6L-.5-6.5V6M-4.4 2H-.5" stroke="#0b1733" strokeWidth="2.2" />
+                <path d="M7-6.2L.3.2L7.2 6" stroke="#2563eb" strokeWidth="2.4" />
+              </svg>
               <span className="uppercase tracking-widest">{label}</span>
               <motion.span className="absolute bottom-0 left-0 h-px bg-primary" animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }} />
             </span>
