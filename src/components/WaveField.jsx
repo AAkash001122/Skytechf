@@ -28,7 +28,7 @@ export default function WaveField({ lite = false, className = '' }) {
     const lines = lite ? 6 : 12;
     const step = lite ? 22 : 14;
     const pause = 1000 / (lite ? 24 : 40);
-    const stars = Array.from({ length: lite ? 22 : 60 }, (_, i) => ({ x: noise(i + 1), y: noise(i + 101), r: 0.6 + noise(i + 201) * 1.3, beat: 600 + noise(i + 301) * 1400 }));
+    const stars = Array.from({ length: lite ? 14 : 28 }, (_, i) => ({ x: noise(i + 1), y: noise(i + 101), r: 0.6 + noise(i + 201) * 1.3, beat: 600 + noise(i + 301) * 1400 }));
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -80,7 +80,7 @@ export default function WaveField({ lite = false, className = '' }) {
 
         if (calm) return;
         // Data packets: a bright head with a short tail running along one line of the ribbon.
-        const packets = lite ? 1 : 3;
+        const packets = 1;
         for (let p = 0; p < packets; p += 1) {
           const line = Math.floor(noise(r * 10 + p + 7) * lines);
           const way = Math.sign(ribbon.speed);

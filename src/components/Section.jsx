@@ -1,5 +1,4 @@
 import Reveal from './Reveal';
-import CircuitDivider from './CircuitDivider';
 import SectionBackdrop from './SectionBackdrop';
 
 export function Container({ className = '', children }) {
@@ -25,12 +24,11 @@ export function SectionHeading({ eyebrow, title, text, className = '' }) {
   );
 }
 
-/** `bg` adds an animated IT-themed backdrop (see SectionBackdrop for the variants). */
+/** `bg` adds a soft backdrop (see SectionBackdrop). The moving waves behind the page stay the only motion. */
 export default function Section({ id, className = '', bg, children }) {
   return (
     <section id={id} className={`py-20 sm:py-28 ${bg ? 'relative isolate overflow-hidden' : ''} ${className}`}>
       {bg && <SectionBackdrop variant={bg} />}
-      {bg && <CircuitDivider />}
       <Container className={bg ? 'relative' : ''}>{children}</Container>
     </section>
   );

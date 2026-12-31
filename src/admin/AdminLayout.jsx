@@ -8,7 +8,6 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { useReducedMotion } from "framer-motion";
 import {
   Activity,
   Bell,
@@ -40,14 +39,11 @@ import useIdleLogout from "./useIdleLogout";
 import { SignatureBadge, SystemClock } from "./SystemBadges";
 import { BrandGlyph } from "./BrandIcon";
 import WaveField from "../components/WaveField";
-import BinaryRain from "../components/welcome/BinaryRain";
-import { CloudDiagram } from "../components/SectionBackdrop";
 
 const allPages = () => navGroups.flatMap((g) => g.items);
 
-/** Static navy backdrop with a faint grid, blue glow and slow circuit pulses. No blur filters, so nothing flashes on navigation. */
+/** Quiet backdrop: one soft glow and faint waves, so the data stays the focus. */
 function AdminBackdrop() {
-  const reduce = useReducedMotion();
   const [wide, setWide] = useState(
     () => window.matchMedia("(min-width: 1024px)").matches,
   );
@@ -66,35 +62,10 @@ function AdminBackdrop() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(60% 45% at 75% 0%, color-mix(in srgb, var(--color-blue) 16%, transparent), transparent 70%), radial-gradient(40% 40% at 0% 100%, color-mix(in srgb, var(--color-blue) 9%, transparent), transparent 70%)",
+            "radial-gradient(60% 45% at 75% 0%, color-mix(in srgb, var(--color-blue) 16%, transparent), transparent 70%)",
         }}
       />
-      <div className="grid-fade absolute inset-0 opacity-[0.18]" />
-      <WaveField lite={!wide} className="opacity-40" />
-      {wide && (
-        <>
-          {!reduce && (
-            <div
-              className="absolute inset-y-0 right-0 w-1/4 opacity-[0.16]"
-              style={{
-                maskImage: "linear-gradient(to left, #000, transparent)",
-                WebkitMaskImage: "linear-gradient(to left, #000, transparent)",
-              }}
-            >
-              <BinaryRain
-                density={0.2}
-                blueRatio={0.6}
-                className="opacity-100"
-              />
-            </div>
-          )}
-          <CloudDiagram
-            idp="adm"
-            animateMotion={!reduce}
-            className="bottom-16 right-8 hidden w-96 opacity-[0.10] 2xl:block"
-          />
-        </>
-      )}
+      <WaveField lite={!wide} className="opacity-25" />
     </div>
   );
 }
@@ -141,24 +112,15 @@ const navGroups = [
 ];
 
 // The only place the welcome message is shown. Edit here to change it.
-const WELCOME_TEXT = "Welcome to Admin Panel, Mr. Akash Singh";
+const WELCOME_TEXT = "Welcome, Mr. Akash Singh";
 
-/**
- * Shows the welcome text ONCE at a time: it enters from the right edge of the bar, crosses it right to left,
- * leaves on the left, then the loop starts again. Hover pauses it. With reduced motion it stays still and truncates.
- */
-function WelcomeMarquee() {
+/** A calm greeting in the top bar, with today's date. */
+function Greeting() {
+  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3" role="marquee" aria-label={WELCOME_TEXT}>
-      <span aria-hidden="true" className="shrink-0 font-mono text-sm text-success drop-shadow-[0_0_6px_rgba(52,211,153,0.7)]">&gt;_</span>
-      <div
-        className="marquee-viewport relative h-6 min-w-0 flex-1 overflow-hidden"
-        style={{ maskImage: 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)' }}
-      >
-        <span className="nav-marquee absolute inset-y-0 left-full flex items-center whitespace-nowrap">
-          <span className="neon-text font-mono text-xs font-semibold uppercase tracking-[0.1em] sm:text-sm">{WELCOME_TEXT}</span>
-        </span>
-      </div>
+    <div className="min-w-0 flex-1 leading-tight">
+      <p className="truncate text-sm font-semibold">{WELCOME_TEXT}</p>
+      <p className="truncate text-xs text-muted">{today}</p>
     </div>
   );
 }
@@ -176,9 +138,6 @@ function Sidebar({ onNavigate }) {
         {navGroups.map((group) => (
           <div key={group.title}>
             <p className="px-3 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-widest text-muted/80">
-              <span aria-hidden="true" className="text-success/70">
-                /{" "}
-              </span>
               {group.title}
             </p>
             <div className="space-y-1">
@@ -406,7 +365,7 @@ function Shell() {
           >
             <Menu size={18} aria-hidden="true" />
           </button>
-          <WelcomeMarquee />
+          <Greeting />
           <SystemClock />
           {pathname !== "/admin/dashboard" && <SignatureBadge className="hidden md:inline-flex" />}
           <div className="flex shrink-0 items-center gap-3">

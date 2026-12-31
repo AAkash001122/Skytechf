@@ -374,7 +374,10 @@
 }
 
 /* Custom cursor styles that replace the arrow; text fields keep the normal text caret. */
-html[data-cursor='ring'] *, html[data-cursor='target'] *, html[data-cursor='name'] * { cursor: none !important; }
+html[data-cursor='ring'] *, html[data-cursor='target'] * { cursor: none !important; }
+/* The signature cursor's arrow is drawn by the computer itself, so it never lags behind the mouse. */
+html[data-cursor='name'] * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 2v19l5-4.6 3.2 7 3.6-1.6-3.1-6.8 6.8-.4z' fill='%23ffffff' stroke='%23b8862f' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto !important; }
+html[data-cursor='name'] :is(a, button, label, select, summary, [role='button'], [role='tab'], [role='radio'], a *, button *, label *, [role='button'] *) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 2v19l5-4.6 3.2 7 3.6-1.6-3.1-6.8 6.8-.4z' fill='%23f2c96b' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer !important; }
 html[data-cursor='ring'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']),
 html[data-cursor='target'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']),
 html[data-cursor='name'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), textarea, [contenteditable='true']) { cursor: text !important; }

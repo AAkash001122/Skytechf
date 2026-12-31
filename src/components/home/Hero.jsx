@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { site } from '../../config/site';
-import useLite from '../../hooks/useLite';
 import { Container } from '../Section';
 import Button from '../Button';
 import MedalStage from '../MedalStage';
 import HeroTelemetry from './HeroTelemetry';
-import NetworkCanvas from './NetworkCanvas';
 
 const promises = ['Weekly progress demos', 'You own the code', 'Support after launch'];
 const outcomes = ['grow your business.', 'scale your startup.', 'automate your work.', 'win more customers.'];
@@ -38,13 +36,9 @@ const item = {
 };
 
 export default function Hero() {
-  const lite = useLite();
   return (
     <section className="relative isolate overflow-hidden pt-10 lg:pt-12">
       <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="grid-fade pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" className="cyber-floor pointer-events-none absolute inset-x-0 bottom-0 h-72" />
-      {!lite && <NetworkCanvas className="opacity-70" />}
 
       <Container className="relative grid items-center gap-10 pb-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
