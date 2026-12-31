@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CircleAlert, CircleCheck, LoaderCircle, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { budgetRanges, projectTypes, site, whatsappLink } from '../config/site';
 import Seo from '../components/Seo';
@@ -155,6 +155,9 @@ export default function Contact() {
               <Button type="submit" disabled={status === 'sending'} className="w-full sm:w-auto">
                 {status === 'sending' ? (<><LoaderCircle size={18} aria-hidden="true" className="motion-safe:animate-spin" /> Sending...</>) : 'Start your project'}
               </Button>
+              <p className="text-xs text-muted">
+                We use these details only to reply to you. See our <Link to="/privacy" className="text-primary-text underline">Privacy Policy</Link>.
+              </p>
             </form>
           )}
 

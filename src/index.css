@@ -11,11 +11,11 @@
    *  Blue     : blue    = secondary technology accent: gradient ends and the final CTA only
    *  Emerald  : status and success only
    */
-  --color-bg: #080D19;
-  --color-surface: #0D1424;
-  --color-line: #1F2A44;
+  --color-bg: #101B36;
+  --color-surface: #192748;
+  --color-line: #30426B;
   --color-ink: #F8FAFC;
-  --color-muted: #94A3B8;
+  --color-muted: #B6C3DA;
   --color-primary: #20C7E8;
   --color-primary-text: #38BDF8;
   --color-accent: #1597B0;
@@ -46,11 +46,11 @@
 .theme-dark {
   color-scheme: dark;
   color: var(--color-ink);
-  --color-bg: #080D19;
-  --color-surface: #0D1424;
-  --color-line: #1F2A44;
+  --color-bg: #101B36;
+  --color-surface: #192748;
+  --color-line: #30426B;
   --color-ink: #F8FAFC;
-  --color-muted: #94A3B8;
+  --color-muted: #B6C3DA;
   --color-primary: #20C7E8;
   --color-primary-text: #38BDF8;
   --color-accent: #1597B0;
@@ -634,7 +634,7 @@ main .card-bright {
   inset: 8%;
   background:
     conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.13), transparent 22% 50%, rgba(255, 255, 255, 0.09), transparent 72%),
-    repeating-radial-gradient(circle, #0b1428 0 3px, #14213d 4px 5px);
+    repeating-radial-gradient(circle, #16244a 0 3px, #24376a 4px 5px);
   box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.75), inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 40%, transparent);
   animation: medal-spin 14s linear infinite;
 }
@@ -656,6 +656,7 @@ main .card-bright {
   align-items: center;
   justify-content: center;
   background: #0b111f;
+  color-scheme: dark;
   border: 3px solid #e8f2ff;
   box-shadow:
     0 0 0 8px rgba(255, 255, 255, 0.08),
@@ -723,4 +724,31 @@ main .card-bright {
   .aurora,
   .medal-stage *,
   .medal::after { animation: none; }
+}
+
+/* Light mode: the medallion scene, labels and aurora in soft daylight colours. */
+:root[data-theme='light'] .medal-disc {
+  background:
+    conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.55), transparent 22% 50%, rgba(255, 255, 255, 0.4), transparent 72%),
+    repeating-radial-gradient(circle, #dbe6fb 0 3px, #c3d4f5 4px 5px);
+  box-shadow: 0 30px 70px -25px rgba(30, 64, 175, 0.45), inset 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+:root[data-theme='light'] .medal-stage > .medal {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.65), 0 25px 55px -15px rgba(30, 64, 175, 0.55), 0 0 45px -10px var(--color-primary);
+}
+:root[data-theme='light'] .medal-chip {
+  color: #0b1220;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(37, 99, 235, 0.16);
+  box-shadow: 0 14px 30px -14px rgba(30, 64, 175, 0.4);
+}
+:root[data-theme='light'] body {
+  background-image: linear-gradient(165deg, #ffffff 0%, #eef4ff 45%, #eefbfa 100%);
+  background-attachment: fixed;
+}
+:root:not([data-theme='light']):not([data-palette]) body,
+:root[data-palette='default']:not([data-theme='light']) body {
+  background-image: linear-gradient(165deg, #142247 0%, #101b36 50%, #0f2036 100%);
+  background-attachment: fixed;
 }

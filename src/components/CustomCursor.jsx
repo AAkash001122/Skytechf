@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePalette } from '../theme/PaletteContext';
+import monogram from '../assets/ak.svg';
 
 const CLICKABLE = 'a, button, label, select, summary, [role="button"], [role="radio"], [role="tab"]';
 const TEXT_FIELD = 'input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]';
@@ -49,6 +50,9 @@ export default function CustomCursor() {
       ctx.beginPath();
       ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
     };
+
+    const emblem = new Image();
+    emblem.src = monogram;
 
     // The signature cursor: a light trail and reticle around a sleek arrow, with a HUD plate carrying the AK emblem
     // and the name. It locks on to whatever can be clicked.
@@ -172,8 +176,8 @@ export default function CustomCursor() {
       ctx.font = nameFont;
       const nameWidth = [...name].reduce((sum, c) => sum + ctx.measureText(c).width + gap, 0);
       ctx.font = lineFont;
-      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width + 11)) + 58;
-      const height = 40;
+      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width + 11)) + 60;
+      const height = 42;
       const x = follow.x + 20 + width <= window.innerWidth ? follow.x + 20 : follow.x - width - 14;
       const y = follow.y + 22 + height <= window.innerHeight ? follow.y + 22 : follow.y - height - 16;
 
@@ -201,39 +205,23 @@ export default function CustomCursor() {
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // The AK emblem: a white medal with a monogram (A and K share one stem) inside a turning halo.
+      // The AK emblem (assets/ak.svg) with a halo of light turning around it.
       const cx = x + 22;
       const cy = y + height / 2;
-      const metalFace = ctx.createLinearGradient(cx - 13, cy - 13, cx + 13, cy + 13);
-      metalFace.addColorStop(0, '#ffffff');
-      metalFace.addColorStop(1, '#cfe3ff');
-      circle(cx, cy, 13.5);
-      ctx.fillStyle = metalFace;
       ctx.shadowColor = color;
-      ctx.shadowBlur = 12;
-      ctx.fill();
+      ctx.shadowBlur = 14;
+      if (emblem.complete && emblem.naturalWidth) ctx.drawImage(emblem, cx - 19, cy - 19, 38, 38);
       ctx.shadowBlur = 0;
       ctx.strokeStyle = color;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(cx, cy, 17, clock / 600, clock / 600 + Math.PI * 1.25);
+      ctx.arc(cx, cy, 21.5, clock / 600, clock / 600 + Math.PI * 0.9);
       ctx.stroke();
-      ctx.lineJoin = 'round';
-      const letter = (stroke, weight, path) => {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = weight;
-        ctx.beginPath();
-        path.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](cx + px, cy + py));
-        ctx.stroke();
-      };
-      letter('#0b1733', 2.2, [[-7.5, 6], [-0.5, -6.5], [-0.5, 6]]); // A: slanted leg and stem
-      letter('#0b1733', 1.6, [[-4.4, 2], [-0.5, 2]]); // A: crossbar
-      letter('#2563eb', 2.4, [[7, -6.2], [0.3, 0.2], [7.2, 6]]); // K: the two arms
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
 
       // The full name, with a band of colour flowing through the letters.
-      const left = x + 47;
+      const left = x + 49;
       const flow = ctx.createLinearGradient(left, 0, left + nameWidth, 0);
       const peak = (clock % 2400) / 2400;
       flow.addColorStop(0, '#ffffff');
@@ -243,18 +231,18 @@ export default function CustomCursor() {
       ctx.fillStyle = flow;
       let at = left;
       [...name].forEach((c) => {
-        ctx.fillText(c, at, y + 13.5);
+        ctx.fillText(c, at, y + 14.5);
         at += ctx.measureText(c).width + gap;
       });
       // Status light and line.
       ctx.fillStyle = green;
       ctx.globalAlpha = 0.6 + Math.sin(clock / 260) * 0.4;
-      circle(left + 2.5, y + 27, 2.2);
+      circle(left + 2.5, y + 29, 2.2);
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.font = lineFont;
       ctx.fillStyle = pointer.hover ? color : '#9fb3d1';
-      ctx.fillText(second, left + 9, y + 27.5);
+      ctx.fillText(second, left + 9, y + 29.5);
 
       // A data pulse running along the bottom edge.
       const run = left + (((clock % 1900) / 1900) * (width - 72));

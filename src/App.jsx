@@ -10,6 +10,7 @@ import { NotificationsProvider } from './admin/NotificationsContext';
 const Home = lazy(() => import('./pages/Home'));
 const Services = lazy(() => import('./pages/Services'));
 const Portfolio = lazy(() => import('./pages/Portfolio'));
+const Privacy = lazy(() => import('./pages/Privacy'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Career = lazy(() => import('./pages/Career'));
@@ -55,6 +56,7 @@ export default function App() {
           <Route path="about" element={<About />} />
           <Route path="career" element={<Career />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="admin">

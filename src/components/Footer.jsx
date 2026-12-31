@@ -47,6 +47,7 @@ const company = [
   { label: "Experience", to: "/portfolio" },
   { label: "Career", to: "/career" },
   { label: "Contact", to: "/contact" },
+  { label: "Privacy", to: "/privacy" },
 ];
 
 const fadeUp = {
