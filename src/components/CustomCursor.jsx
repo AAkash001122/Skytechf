@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePalette } from '../theme/PaletteContext';
-import monogram from '../assets/ak.svg';
+import monogram from '../assets/ak.png';
 
 const CLICKABLE = 'a, button, label, select, summary, [role="button"], [role="radio"], [role="tab"]';
 const TEXT_FIELD = 'input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]';
@@ -205,7 +205,7 @@ export default function CustomCursor() {
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // The AK emblem (assets/ak.svg) with a halo of light turning around it.
+      // The AK emblem (assets/ak.png) with a halo of light turning around it.
       const cx = x + 22;
       const cy = y + height / 2;
       ctx.shadowColor = color;
