@@ -8,6 +8,7 @@ import { api } from './api';
 import { AreaChart, CountUp, HourBars } from './ActivityCharts';
 import { countsThisBrowser, excludeThisBrowser, setCountThisBrowser } from '../analytics/track';
 import ClientReports from './ClientReports';
+import ActivityInsights from './ActivityInsights';
 import { btnDanger, btnGhost, cardClass, ConfirmDialog, fmtDate, Modal, Skeleton, timeAgo } from './ui';
 
 const REFRESH_MS = 10000;
@@ -353,6 +354,8 @@ export default function Activity() {
             </motion.section>
             <LivePanel visits={data.live} onPick={setPicked} />
           </div>
+
+          <ActivityInsights data={data} onPick={setPicked} />
 
           <div className="grid gap-6 lg:grid-cols-2">
             <RankList index={6} title="Most viewed pages" rows={data.pages} name={pageName} detail={(r) => `Average ${duration(r.seconds)} · seen ${r.scroll}% of the page`} />

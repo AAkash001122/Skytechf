@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { CircleAlert, CircleCheck, LoaderCircle, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { budgetRanges, projectTypes, site, whatsappLink } from '../config/site';
 import Seo from '../components/Seo';
@@ -37,7 +38,9 @@ function Field({ id, label, error, required, children }) {
 }
 
 export default function Contact() {
-  const [values, setValues] = useState(empty);
+  // Answers already chosen in the home page planner.
+  const chosen = useLocation().state;
+  const [values, setValues] = useState(() => ({ ...empty, projectType: chosen?.projectType ?? '', budget: chosen?.budget ?? '' }));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | success | error
 

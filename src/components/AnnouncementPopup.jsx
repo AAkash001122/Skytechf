@@ -82,6 +82,20 @@ function Circuit({ color }) {
   );
 }
 
+/** Fireworks that keep opening in the banner. */
+function Fireworks({ colors }) {
+  return [[13, 30], [87, 36], [70, 80]].map(([x, y], b) => (
+    <span aria-hidden="true" key={b} className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%` }}>
+      {Array.from({ length: 12 }, (_, i) => {
+        const angle = (i / 12) * Math.PI * 2;
+        return (
+          <motion.span key={i} className="absolute size-1.5 rounded-full" style={{ background: colors[(i + b) % colors.length], boxShadow: `0 0 8px ${colors[(i + b) % colors.length]}` }} initial={{ x: 0, y: 0, opacity: 0 }} animate={{ x: Math.cos(angle) * 34, y: Math.sin(angle) * 34, opacity: [0, 1, 0], scale: [1, 1, 0.2] }} transition={{ duration: 1.3, delay: 0.6 + b * 0.55, repeat: Infinity, repeatDelay: 1.8, ease: 'easeOut' }} />
+        );
+      })}
+    </span>
+  ));
+}
+
 function Card({ item, onClose }) {
   const reduce = useReducedMotion();
   const lite = useLite();
@@ -104,6 +118,9 @@ function Card({ item, onClose }) {
       <motion.div className="absolute inset-0 bg-[#02040c]/85 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
         <div className="absolute inset-0" style={{ background: `radial-gradient(48% 48% at 50% 48%, ${style.from}45, transparent 70%)` }} />
         <div className="grid-fade absolute inset-0 opacity-20" />
+        {!reduce && !lite && (
+          <motion.div className="absolute left-1/2 top-1/2 -ml-[45rem] -mt-[45rem] size-[90rem] opacity-[0.13]" style={{ background: `repeating-conic-gradient(${style.from} 0deg 6deg, transparent 6deg 18deg)`, maskImage: 'radial-gradient(closest-side, #000 20%, transparent 80%)', WebkitMaskImage: 'radial-gradient(closest-side, #000 20%, transparent 80%)' }} animate={{ rotate: 360 }} transition={{ duration: 80, repeat: Infinity, ease: 'linear' }} />
+        )}
       </motion.div>
 
       <motion.div
@@ -129,6 +146,7 @@ function Card({ item, onClose }) {
             <div className="max-h-[86vh] overflow-y-auto">
               <div className="relative flex h-52 items-center justify-center [@media(max-height:720px)]:h-40" style={{ background: `radial-gradient(75% 90% at 50% 45%, ${style.from}66, transparent 70%), linear-gradient(180deg, ${style.to}55, #070b18)` }}>
                 <span aria-hidden="true" className="absolute inset-0"><Circuit color={style.from} /></span>
+                {!reduce && !lite && <Fireworks colors={[style.from, style.to, '#FDE68A']} />}
                 {[[14, 26], [86, 62], [24, 74], [74, 18]].map(([x, y], i) => (
                   <motion.span aria-hidden="true" key={i} className="absolute text-lg text-white" style={{ left: `${x}%`, top: `${y}%` }} animate={reduce ? undefined : { y: [0, -9, 0], opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 2.2 + (i % 3) * 0.5, delay: i * 0.3, repeat: Infinity, ease: 'easeInOut' }}>
                     {style.bits[i % style.bits.length]}
@@ -166,7 +184,13 @@ function Card({ item, onClose }) {
                   <button type="button" onClick={onClose} className="rounded-2xl px-7 py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-ink">Continue to website</button>
                 </div>
 
-                <p className="mt-3 border-t border-white/10 pt-3 text-xs text-muted">With warm wishes, <span className="font-semibold text-ink">Team SkyTech</span></p>
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  <p className="text-xs text-muted">With warm wishes,</p>
+                  <p className="font-serif text-xl font-semibold italic text-ink">Team SkyTech</p>
+                  <svg aria-hidden="true" viewBox="0 0 160 14" className="mx-auto h-3.5 w-36" fill="none">
+                    <motion.path d="M4 9C36 2 62 13 92 7S134 3 156 6" stroke={style.from} strokeWidth="2" strokeLinecap="round" initial={{ pathLength: reduce ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.3, delay: 1.1, ease: 'easeInOut' }} />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>

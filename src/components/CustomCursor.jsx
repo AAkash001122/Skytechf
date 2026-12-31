@@ -273,6 +273,35 @@ export default function CustomCursor() {
       ctx.fill();
       ctx.globalAlpha = 1;
 
+      // A signature stroke that writes itself under the plate, again and again.
+      const written = calm ? 1 : Math.min(1, (clock % 3600) / 1500);
+      const ink = ctx.createLinearGradient(x, 0, x + width, 0);
+      ink.addColorStop(0, 'rgba(255,255,255,0)');
+      ink.addColorStop(0.5, color);
+      ink.addColorStop(1, '#ffffff');
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 40 * written; i += 1) {
+        const t = i / 40;
+        const px = x + 8 + (width - 16) * t;
+        const py = y + height + 5 + Math.sin(t * Math.PI * 3) * 2.6 * (1 - t * 0.6);
+        ctx[i ? 'lineTo' : 'moveTo'](px, py);
+      }
+      ctx.stroke();
+
+      // Two satellites circling the reticle, each with a short tail.
+      for (let k = 0; k < 2; k += 1) {
+        const lead = clock / 380 + k * Math.PI;
+        for (let i = 0; i < 6; i += 1) {
+          ctx.globalAlpha = 1 - i / 6;
+          ctx.fillStyle = k ? green : color;
+          circle(follow.x + Math.cos(lead - i * 0.13) * (r + 10), follow.y + Math.sin(lead - i * 0.13) * (r + 10), 2 - i * 0.25);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
       // The arrow, on top of everything.
       ctx.save();
       ctx.translate(pointer.x, pointer.y);

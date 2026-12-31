@@ -11,7 +11,7 @@ export default function Faq() {
   return (
     <Section className="border-t border-line bg-surface/30" bg="network">
       <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">
-        <SectionHeading eyebrow="FAQ" title="Questions we hear often" text="Cannot find your answer? Message us and we will reply the same day." />
+        <SectionHeading eyebrow="FAQ" title="Questions we hear often" text="Cannot find your answer? Message us and we will reply within one working day." />
         <ul className="space-y-3">
           {site.faqs.map((f, i) => {
             const open = openIndex === i;

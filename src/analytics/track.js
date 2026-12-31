@@ -1,3 +1,5 @@
+import { projects } from '../config/projects';
+
 // Anonymous visit tracking. Nothing is sent for the admin's own browser or when the visitor asks not to be tracked.
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 const OPT_OUT = 'skytech-no-track';
@@ -103,6 +105,7 @@ export function actionFor(link) {
   if (href.startsWith('tel:')) return 'Phone call click';
   if (href.startsWith('mailto:')) return 'Email click';
   if (href === '/contact') return 'Get a quote / contact click';
-  if (link.getAttribute('aria-label')?.startsWith('Visit live site')) return `Opened project: ${link.hostname.replace(/^www\./, '')}`;
+  const host = link.hostname.replace(/^www\./, '');
+  if (projects.some((p) => p.liveUrl && new URL(p.liveUrl).hostname.replace(/^www\./, '') === host)) return `Opened project: ${host}`;
   return null;
 }
