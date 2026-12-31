@@ -8,6 +8,7 @@ import Button from '../Button';
 import HeroVisual from './HeroVisual';
 import HeroTelemetry from './HeroTelemetry';
 import NetworkCanvas from './NetworkCanvas';
+import LiveStatus from './LiveStatus';
 
 const outcomes = ['grow your business.', 'scale your startup.', 'automate your work.', 'win more customers.'];
 
@@ -76,6 +77,7 @@ export default function Hero() {
             <span aria-hidden="true" className="text-success">$</span>
             <span>{site.trustLine}<span aria-hidden="true" className="caret ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 bg-success/80" /></span>
           </motion.p>
+          <motion.div variants={item}><LiveStatus /></motion.div>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: 'easeOut' }} className="min-w-0">

@@ -34,6 +34,7 @@ import { excludeThisBrowser } from "../analytics/track";
 import { platforms } from "../config/workLinks";
 import Logo from "../components/Logo";
 import AlertCenter from "./AlertCenter";
+import PathBar from "./PathBar";
 import useIdleLogout from "./useIdleLogout";
 import { SignatureBadge, SystemClock } from "./SystemBadges";
 import { BrandGlyph } from "./BrandIcon";
@@ -421,6 +422,7 @@ function Shell() {
           </div>
         </header>
         <main className="admin-main mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+          <PathBar />
           <motion.div
             key={pathname}
             initial={{ opacity: 0 }}

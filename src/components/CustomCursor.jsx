@@ -126,7 +126,7 @@ export default function CustomCursor() {
       const state = pointer.down ? 'EXEC' : pointer.hover ? 'LINK' : 'READY';
       const coords = `${String(Math.round(pointer.x)).padStart(4, '0')}:${String(Math.round(pointer.y)).padStart(4, '0')}`;
       ctx.font = mono(9.5);
-      const nameWidth = ctx.measureText(`${cursorName.toUpperCase()}_`).width;
+      const nameWidth = ctx.measureText(`${[...cursorName.toUpperCase()].slice(1).join('')}_`).width;
       ctx.font = mono(7, 400);
       const width = Math.ceil(Math.max(nameWidth + 16, ctx.measureText(cursorTag || 'READY 0000:0000').width)) + 30;
       const height = 24;
@@ -176,28 +176,28 @@ export default function CustomCursor() {
 
       // Core: a spinning hexagon around the first letter.
       const coreX = x + 12;
-      const coreY = y + height / 2;
+      const nameY = y + 8;
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.3;
-      hexagon(coreX, coreY, 7.5, clock / 900);
+      hexagon(coreX, nameY + 0.5, 8, clock / 900);
       ctx.stroke();
       ctx.globalAlpha = 0.25;
       ctx.fillStyle = color;
-      hexagon(coreX, coreY, 4.8 + Math.sin(clock / 240) * 0.8, -clock / 600);
+      hexagon(coreX, nameY + 0.5, 5.6 + Math.sin(clock / 240) * 0.7, -clock / 600);
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.textAlign = 'center';
-      ctx.font = mono(8.5);
+      ctx.font = mono(10);
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(letters[0] ?? '>', coreX, coreY + 0.5);
+      ctx.fillText(letters[0] ?? '>', coreX, nameY + 0.5);
       ctx.textAlign = 'left';
 
       // The name is "decrypted": random symbols settle into letters from left to right.
       const solved = calm ? letters.length : Math.floor((clock % 6000) / 90);
       const noise = '01<>{}[]/#$%&*+=';
       ctx.font = mono(9.5);
-      let left = x + 24;
-      letters.forEach((letter, i) => {
+      let left = x + 22; // right after the core, so the two read as one word
+      letters.slice(1).forEach((letter, i) => {
         const done = i < solved || letter === ' ';
         ctx.fillStyle = done ? '#ffffff' : green;
         ctx.fillText(done ? letter : noise[Math.floor(clock / 60 + i * 7) % noise.length], left, y + 8);

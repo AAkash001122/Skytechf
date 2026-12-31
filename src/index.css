@@ -475,3 +475,24 @@ header.sticky::after {
   background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-blue), transparent);
   opacity: 0.7;
 }
+
+/* IT details that cost nothing to draw: numbered section labels on the website, corner ticks on its cards */
+main { counter-reset: sec; }
+main section[id] h2.text-balance { counter-increment: sec; }
+main section[id] h2.text-balance::before {
+  content: 'SEC_0' counter(sec) ' ::';
+  display: block;
+  margin-bottom: 0.6rem;
+  font: 600 0.7rem/1 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.3em;
+  -webkit-text-fill-color: color-mix(in srgb, var(--color-success) 80%, transparent);
+}
+main .card-bright {
+  --tick: color-mix(in srgb, var(--color-primary) 70%, transparent);
+  background-image:
+    linear-gradient(var(--tick) 0 0), linear-gradient(var(--tick) 0 0),
+    linear-gradient(var(--tick) 0 0), linear-gradient(var(--tick) 0 0);
+  background-repeat: no-repeat;
+  background-position: 16px 0, 0 16px, calc(100% - 16px) 100%, 100% calc(100% - 16px);
+  background-size: 28px 1px, 1px 28px, 28px 1px, 1px 28px;
+}
