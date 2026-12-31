@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="face" cx=".35" cy=".25" r=".9">
+      <stop offset="0" stop-color="#1d3a78"/>
+      <stop offset="1" stop-color="#050b1c"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset=".5" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="14" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#e0fbff"/>
+      <stop offset="1" stop-color="#67e8f9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#face)" stroke="url(#rim)" stroke-width="2.6"/>
+  <circle cx="32" cy="32" r="26" stroke="#67e8f9" stroke-opacity=".22" stroke-width=".8"/>
+  <!-- A: one sweeping leg up to the apex, then the stem it shares with K -->
+  <path d="M11 43C18 39 25 27 33.5 14C33 24 30.5 35 28.5 45" stroke="url(#ink)" stroke-width="4.2"/>
+  <path d="M19.5 34.5C23 33 26.5 32.6 30 32.6" stroke="url(#ink)" stroke-width="2.6"/>
+  <!-- K: two flowing arms, the lower one ending in a flick -->
+  <path d="M49.5 17C45 22 38 29.5 30.5 32.5C39 32 40 45.5 47.5 45C50 44.8 52 43 53 40.5" stroke="#22d3ee" stroke-width="3.8"/>
+  <!-- the swoosh under the letters, as in the SkyTech logo -->
+  <path d="M14 50C25 55.5 40 54.5 52 47C41 51.5 27 52.5 14 50Z" fill="url(#rim)"/>
+  <path d="M46 9l1.3 3.7L51 14l-3.7 1.3L46 19l-1.3-3.7L41 14l3.7-1.3Z" fill="#ffffff"/>
+</svg>

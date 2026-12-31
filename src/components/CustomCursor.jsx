@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePalette } from '../theme/PaletteContext';
-import monogram from '../assets/ak.png';
+import monogram from '../assets/ak.svg';
 
 const CLICKABLE = 'a, button, label, select, summary, [role="button"], [role="radio"], [role="tab"]';
-const GOLD = '#e9bd62'; // the signature cursor is gold, like its monogram
 const TEXT_FIELD = 'input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]';
 
 /** The mouse cursor chosen in the admin panel, drawn on a canvas above the page. Mouse devices only. */
@@ -58,21 +57,38 @@ export default function CustomCursor() {
     // The signature cursor: a light trail and reticle around a sleek arrow, with a HUD plate carrying the AK emblem
     // and the name. It locks on to whatever can be clicked.
     const lockBox = { x: 0, y: 0, w: 0, h: 0, on: 0 };
+    let wake3d = [];
     // A ring of light that runs around whatever it strokes (plain colour where conic gradients are missing).
     const sheen = (x, y, turn) => {
-      const color = GOLD;
       if (!ctx.createConicGradient) return color;
       const g = ctx.createConicGradient(turn, x, y);
-      [[0, color], [0.18, '#ffffff'], [0.34, color], [0.55, '#b8862f'], [0.7, 'rgba(184,134,47,0.2)'], [0.88, 'rgba(184,134,47,0.2)'], [1, color]].forEach(([at, c]) => g.addColorStop(at, c));
+      [[0, color], [0.18, '#ffffff'], [0.34, color], [0.55, '#3b82f6'], [0.7, 'rgba(59,130,246,0.15)'], [0.88, 'rgba(59,130,246,0.15)'], [1, color]].forEach(([at, c]) => g.addColorStop(at, c));
       return g;
     };
 
     const signature = (now) => {
       const clock = calm ? 0 : now;
-      const color = GOLD;
       const green = '#4ade80';
       ctx.shadowBlur = 0;
       ctx.lineCap = 'round';
+
+      // Light trail behind the pointer.
+      if (!calm) {
+        wake3d.unshift({ x: pointer.x, y: pointer.y });
+        wake3d.length = Math.min(wake3d.length, 14);
+        for (let i = 1; i < wake3d.length; i += 1) {
+          wake3d[i].x += (wake3d[i - 1].x - wake3d[i].x) * 0.45;
+          wake3d[i].y += (wake3d[i - 1].y - wake3d[i].y) * 0.45;
+          const left = 1 - i / wake3d.length;
+          ctx.globalAlpha = left * 0.6;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 0.5 + left * 3;
+          ctx.beginPath();
+          ctx.moveTo(wake3d[i - 1].x, wake3d[i - 1].y);
+          ctx.lineTo(wake3d[i].x, wake3d[i].y);
+          ctx.stroke();
+        }
+      }
 
       // Click: a shock ring with circuit traces shooting out of it.
       sparks = sparks.filter((k) => k.life > 0);
@@ -346,6 +362,7 @@ export default function CustomCursor() {
       if (e.relatedTarget && e.relatedTarget.tagName !== 'IFRAME') return;
       pointer.seen = false;
       trail = [];
+      wake3d = [];
       wake();
     };
 

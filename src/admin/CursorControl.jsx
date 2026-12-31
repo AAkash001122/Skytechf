@@ -4,7 +4,7 @@ import { ExternalLink, LoaderCircle, MousePointer2, Save } from 'lucide-react';
 import { api } from './api';
 import { CURSORS } from '../theme/cursors';
 import { usePalette } from '../theme/PaletteContext';
-import monogram from '../assets/ak.png';
+import monogram from '../assets/ak.svg';
 import { btnGhost, btnPrimary, cardClass } from './ui';
 
 const loop = { duration: 2.6, repeat: Infinity, ease: 'easeInOut' };
