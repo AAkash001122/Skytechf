@@ -7,6 +7,7 @@ import {
 import { api } from './api';
 import { AreaChart, CountUp, HourBars } from './ActivityCharts';
 import { countsThisBrowser, excludeThisBrowser, setCountThisBrowser } from '../analytics/track';
+import ClientReports from './ClientReports';
 import { btnDanger, btnGhost, cardClass, ConfirmDialog, fmtDate, Modal, Skeleton, timeAgo } from './ui';
 
 const REFRESH_MS = 10000;
@@ -396,6 +397,7 @@ export default function Activity() {
         {pickedVisit && <ul className="overflow-hidden rounded-2xl border border-line"><VisitRow key={pickedVisit._id} visit={pickedVisit} defaultOpen /></ul>}
       </Modal>
 
+      <ClientReports />
       <ConfirmDialog open={confirm} title="Clear all visitor data?" text="This permanently deletes every recorded visit. It cannot be undone." confirmLabel="Clear data" onConfirm={clearAll} onClose={() => setConfirm(false)} />
     </div>
   );

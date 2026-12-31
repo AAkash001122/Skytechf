@@ -5,6 +5,9 @@ import { MotionConfig } from 'framer-motion';
 import App from './App';
 import ErrorBoundary, { reloadOnce } from './components/ErrorBoundary';
 import './index.css';
+import { watchForProblems } from './utils/report';
+
+watchForProblems();
 
 // A file of an older version is gone after an update: fetch the new version instead of failing.
 window.addEventListener('vite:preloadError', (event) => { if (reloadOnce()) event.preventDefault(); });

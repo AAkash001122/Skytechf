@@ -23,6 +23,7 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const d = await api('/login', { method: 'POST', body: { email, password } });
+    sessionStorage.removeItem('skytech-admin-active'); // a new sign-in starts a new idle clock
     setToken(d.token);
     setAdmin(withMail(d));
   }, []);

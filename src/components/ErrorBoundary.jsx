@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { report } from '../utils/report';
 
 const KEY = 'skytech-reloaded-at';
 
@@ -23,6 +24,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error) {
+    report('error', `Page failed: ${error?.message}`);
     // Typical after an update: the open page asks for a file that has been replaced.
     if (/dynamically imported module|module script|Loading chunk|preload/i.test(String(error?.message))) reloadOnce();
   }

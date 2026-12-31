@@ -125,16 +125,16 @@ export default function CustomCursor() {
       const letters = [...cursorName.toUpperCase()];
       const state = pointer.down ? 'EXEC' : pointer.hover ? 'LINK' : 'READY';
       const coords = `${String(Math.round(pointer.x)).padStart(4, '0')}:${String(Math.round(pointer.y)).padStart(4, '0')}`;
-      ctx.font = mono(11);
+      ctx.font = mono(9.5);
       const nameWidth = ctx.measureText(`${cursorName.toUpperCase()}_`).width;
-      ctx.font = mono(8, 400);
-      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(cursorTag || 'READY 0000:0000').width)) + 38;
-      const height = 30;
-      const x = follow.x + 18 + width <= window.innerWidth ? follow.x + 18 : follow.x - width - 8;
-      const y = follow.y + 24 + height <= window.innerHeight ? follow.y + 24 : follow.y - height - 10;
+      ctx.font = mono(7, 400);
+      const width = Math.ceil(Math.max(nameWidth + 16, ctx.measureText(cursorTag || 'READY 0000:0000').width)) + 30;
+      const height = 24;
+      const x = follow.x + 15 + width <= window.innerWidth ? follow.x + 15 : follow.x - width - 7;
+      const y = follow.y + 21 + height <= window.innerHeight ? follow.y + 21 : follow.y - height - 8;
       // A panel with two cut corners.
       const panel = () => {
-        const cut = 8;
+        const cut = 6;
         ctx.beginPath();
         [[x + cut, y], [x + width, y], [x + width, y + height - cut], [x + width - cut, y + height], [x, y + height], [x, y + cut]]
           .forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
@@ -175,19 +175,19 @@ export default function CustomCursor() {
       ctx.restore();
 
       // Core: a spinning hexagon around the first letter.
-      const coreX = x + 15;
+      const coreX = x + 12;
       const coreY = y + height / 2;
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.3;
-      hexagon(coreX, coreY, 9, clock / 900);
+      hexagon(coreX, coreY, 7.5, clock / 900);
       ctx.stroke();
       ctx.globalAlpha = 0.25;
       ctx.fillStyle = color;
-      hexagon(coreX, coreY, 6 + Math.sin(clock / 240), -clock / 600);
+      hexagon(coreX, coreY, 4.8 + Math.sin(clock / 240) * 0.8, -clock / 600);
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.textAlign = 'center';
-      ctx.font = mono(10);
+      ctx.font = mono(8.5);
       ctx.fillStyle = '#ffffff';
       ctx.fillText(letters[0] ?? '>', coreX, coreY + 0.5);
       ctx.textAlign = 'left';
@@ -195,29 +195,36 @@ export default function CustomCursor() {
       // The name is "decrypted": random symbols settle into letters from left to right.
       const solved = calm ? letters.length : Math.floor((clock % 6000) / 90);
       const noise = '01<>{}[]/#$%&*+=';
-      ctx.font = mono(11);
-      let left = x + 30;
+      ctx.font = mono(9.5);
+      let left = x + 24;
       letters.forEach((letter, i) => {
         const done = i < solved || letter === ' ';
         ctx.fillStyle = done ? '#ffffff' : green;
-        ctx.fillText(done ? letter : noise[Math.floor(clock / 60 + i * 7) % noise.length], left, y + 10);
+        ctx.fillText(done ? letter : noise[Math.floor(clock / 60 + i * 7) % noise.length], left, y + 8);
         left += ctx.measureText(letter).width;
       });
       if (Math.floor(clock / 450) % 2 === 0) {
         ctx.fillStyle = color;
-        ctx.fillRect(left + 1, y + 14, 5, 1.5);
+        ctx.fillRect(left + 1, y + 11.5, 4, 1.2);
       }
 
       // Second line: the admin's own text, or the live state and position when that is left empty.
-      ctx.font = mono(8, 400);
+      ctx.font = mono(7, 400);
       if (cursorTag) {
         ctx.fillStyle = pointer.hover ? color : green;
-        ctx.fillText(cursorTag, x + 30, y + 21.5);
+        ctx.fillText(cursorTag, x + 24, y + 17.5);
       } else {
         ctx.fillStyle = state === 'READY' ? green : color;
-        ctx.fillText(state, x + 30, y + 21.5);
+        ctx.fillText(state, x + 24, y + 17.5);
         ctx.fillStyle = 'rgba(148, 163, 184, 0.95)';
-        ctx.fillText(coords, x + 30 + ctx.measureText(`${state} `).width, y + 21.5);
+        ctx.fillText(coords, x + 24 + ctx.measureText(`${state} `).width, y + 17.5);
+      }
+
+      // Live signal bars, like a connected device.
+      for (let i = 0; i < 4; i += 1) {
+        const level = 2 + ((Math.sin(clock / 170 + i * 1.7) + 1) / 2) * 5;
+        ctx.fillStyle = i === 3 ? color : green;
+        ctx.fillRect(x + width - 17 + i * 3, y + 11 - level, 2, level);
       }
 
       ctx.strokeStyle = color;
@@ -236,7 +243,7 @@ export default function CustomCursor() {
       // Crosshair ticks, rotating ring and the arrow, on top.
       const cx = pointer.x + 3;
       const cy = pointer.y + 6;
-      const r = pointer.hover ? 15 : 12;
+      const r = pointer.hover ? 12 : 9.5;
       ctx.lineWidth = 1.3;
       ctx.globalAlpha = 0.65;
       ctx.setLineDash([5, 6]);
@@ -253,7 +260,7 @@ export default function CustomCursor() {
       ctx.globalAlpha = 1;
       ctx.save();
       ctx.translate(pointer.x, pointer.y);
-      const scale = (pointer.down ? 0.85 : pointer.hover ? 1.15 : 1) * 0.82;
+      const scale = (pointer.down ? 0.85 : pointer.hover ? 1.15 : 1) * 0.74;
       ctx.scale(scale, scale);
       ctx.beginPath();
       [[0, 0], [0, 19], [5, 14.5], [9, 22], [12.5, 20], [8.8, 13], [15, 12.5]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));

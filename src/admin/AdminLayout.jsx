@@ -34,6 +34,7 @@ import { excludeThisBrowser } from "../analytics/track";
 import { platforms } from "../config/workLinks";
 import Logo from "../components/Logo";
 import AlertCenter from "./AlertCenter";
+import useIdleLogout from "./useIdleLogout";
 import { SignatureBadge, SystemClock } from "./SystemBadges";
 import { BrandGlyph } from "./BrandIcon";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
@@ -353,6 +354,7 @@ function Toast() {
 
 function Shell() {
   const { admin, logout } = useAuth();
+  useIdleLogout(logout);
   const { pathname } = useLocation();
   const [drawer, setDrawer] = useState(false);
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
-import { api } from './api';
+import { api, setToken } from './api';
 import { inputClass, Notice, primaryBtn } from './AuthShell';
 
 export default function ChangePassword() {
@@ -21,7 +21,8 @@ export default function ChangePassword() {
     if (newPassword !== confirm) return setError('Passwords do not match.');
     setBusy(true);
     try {
-      await api('/change-password', { method: 'POST', body: { currentPassword, newPassword } });
+      const saved = await api('/change-password', { method: 'POST', body: { currentPassword, newPassword } });
+      if (saved.token) setToken(saved.token); // keeps this session signed in
       setDone(true);
       setCurrent(''); setNew(''); setConfirm('');
     } catch (err) {
