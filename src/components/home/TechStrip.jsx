@@ -74,7 +74,7 @@ export default function TechStrip() {
         <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <Reveal>
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent-text"><span aria-hidden="true" className="text-success">// </span>Our stack</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-text">Our stack</p>
               <h2 id="tech-heading" className="mt-3 text-balance text-3xl font-bold sm:text-4xl md:text-5xl">
                 Technologies we <span className="text-gradient">build with</span>
               </h2>

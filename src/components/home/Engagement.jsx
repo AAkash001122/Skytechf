@@ -49,7 +49,7 @@ export default function Engagement() {
                   className="flex h-full flex-col rounded-2xl outline-offset-8"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs tracking-widest text-success/80">MODEL 0{i + 1}</span>
+                    <span className="font-mono text-xs tracking-widest text-success/80">OPTION {i + 1}</span>
                     {m.highlight ? (
                       <span className="rounded-full border border-primary/50 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">Popular</span>
                     ) : (

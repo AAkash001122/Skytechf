@@ -1,130 +1,81 @@
 import { useEffect, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import { Check, Cloud, Code2, Database, PenTool, Rocket, ShieldCheck } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, Lock } from 'lucide-react';
+import { projects } from '../../config/projects';
 
-const codeLines = [
-  [['text-primary-text', 'const '], ['text-ink', 'product = '], ['text-primary-text', 'await '], ['text-ink', 'skytech.'], ['text-accent-text', 'build'], ['text-ink', '({']],
-  [['text-muted', '  design: '], ['text-accent-text', "'approved'"], ['text-ink', ',']],
-  [['text-muted', '  tests: '], ['text-accent-text', "'passing'"], ['text-ink', ',']],
-  [['text-muted', '  launch: '], ['text-accent-text', "'on time'"], ['text-ink', ',']],
-  [['text-ink', '});']],
-];
+const slides = projects.filter((p) => p.liveUrl && p.image);
+const domain = (url) => new URL(url).hostname.replace(/^www\./, '');
 
-const bars = [0.5, 0.8, 0.6, 1, 0.7, 0.9, 0.55, 0.85, 0.65, 0.95];
-
-function Chip({ className, delay, children }) {
-  return (
-    <div className={`float-y glass absolute flex items-center gap-2 rounded-full border border-ink/15 px-3.5 py-2 text-xs font-semibold shadow-xl shadow-bg/40 ${className}`} style={{ animationDelay: delay }}>
-      {children}
-    </div>
-  );
-}
-
-const stages = [
-  { label: 'Design', icon: PenTool, log: 'wireframes approved' },
-  { label: 'Code', icon: Code2, log: 'compiling components' },
-  { label: 'Test', icon: ShieldCheck, log: 'running test suite' },
-  { label: 'Deploy', icon: Rocket, log: 'release is live' },
-];
-
-/** The delivery pipeline, lighting up one stage after another. */
-function Pipeline() {
-  const reduce = useReducedMotion();
-  const [active, setActive] = useState(reduce ? stages.length - 1 : 0);
-  useEffect(() => {
-    if (reduce) return undefined;
-    const timer = setInterval(() => setActive((i) => (i + 1) % stages.length), 1500);
-    return () => clearInterval(timer);
-  }, [reduce]);
-  return (
-    <div className="border-t border-ink/10 px-5 py-4">
-      <div className="relative flex justify-between">
-        <span className="absolute left-4 right-4 top-4 h-px bg-line" />
-        <span className="absolute left-4 top-4 h-px bg-primary transition-all duration-700" style={{ width: `calc((100% - 2rem) * ${active / (stages.length - 1)})` }} />
-        {stages.map(({ label, icon: Icon }, i) => (
-          <span key={label} className="relative flex flex-col items-center gap-1.5">
-            <span className={`flex size-8 items-center justify-center rounded-lg border bg-surface transition-all duration-500 ${i <= active ? 'border-primary text-primary' : 'border-line text-muted'} ${i === active ? 'scale-110 shadow-[0_0_18px_-2px_var(--color-primary)]' : ''}`}>
-              <Icon size={14} />
-            </span>
-            <span className={`font-mono text-[10px] uppercase tracking-wider ${i <= active ? 'text-ink' : 'text-muted'}`}>{label}</span>
-          </span>
-        ))}
-      </div>
-      <p className="mt-3 truncate rounded-lg bg-bg/70 px-3 py-1.5 font-mono text-[11px] text-muted">
-        <span className="text-success">›</span> {stages[active].log}<span className="caret ml-1 inline-block h-3 w-1.5 translate-y-0.5 bg-success/80" />
-      </p>
-    </div>
-  );
-}
-
-/** Decorative "product UI" that types, pulses and tilts toward the cursor. */
+/** Real client websites, one after another, so a visitor sees the actual work straight away. */
 export default function HeroVisual() {
   const reduce = useReducedMotion();
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 });
-  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [6, -6]), { stiffness: 120, damping: 18 });
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const project = slides[index];
 
-  const onMove = (e) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    px.set((e.clientX - r.left) / r.width - 0.5);
-    py.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  const onLeave = () => { px.set(0); py.set(0); };
+  useEffect(() => {
+    if (reduce || paused) return undefined;
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % slides.length), 4200);
+    return () => clearTimeout(timer);
+  }, [index, paused, reduce]);
 
   return (
     <div
-      aria-hidden="true"
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      className="relative mx-auto w-full max-w-md py-6 [perspective:1100px] lg:max-w-none"
+      className="relative mx-auto w-full max-w-xl py-2 lg:max-w-none"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
     >
-      <motion.div style={reduce ? undefined : { rotateX, rotateY }} className="relative [transform-style:preserve-3d]">
-        <div className="hud-frame">
+      <div className="hud-frame">
         <div className="glass overflow-hidden rounded-[calc(1.5rem-1px)] shadow-2xl shadow-primary/25">
           <div className="flex items-center gap-2 border-b border-ink/10 px-4 py-3">
-            <span className="h-2.5 w-2.5 rounded-full bg-ink/25" />
-            <span className="h-2.5 w-2.5 rounded-full bg-ink/25" />
-            <span className="h-2.5 w-2.5 rounded-full bg-ink/25" />
-            <span className="ml-3 border-b-2 border-primary pb-0.5 font-mono text-xs text-ink">launch.js</span>
-            <span className="ml-2 font-mono text-xs text-muted">api.js</span>
-            <span className="ml-auto flex items-center gap-2 text-muted"><Database size={13} /><Cloud size={13} /></span>
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-ink/25" />
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-ink/25" />
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-ink/25" />
+            <p className="ml-3 flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-bg/70 px-3 py-1 text-xs text-muted">
+              <Lock size={11} aria-hidden="true" className="shrink-0 text-success" />
+              <span className="truncate">{domain(project.liveUrl)}</span>
+            </p>
           </div>
-          <pre className="overflow-hidden px-5 py-3 font-mono text-[13px] leading-6">
-            {codeLines.map((line, i) => (
-              <div key={i} className="type-line whitespace-pre" style={{ animationDelay: `${0.6 + i * 0.7}s` }}>
-                {line.map(([cls, text], j) => <span key={j} className={cls}>{text}</span>)}
-                {i === codeLines.length - 1 && <span className="caret ml-0.5 inline-block h-4 w-2 translate-y-0.5 bg-accent" />}
-              </div>
-            ))}
-          </pre>
-          <Pipeline />
-          <div className="border-t border-ink/10 px-5 pb-4 pt-3">
-            <div className="mb-2 flex items-center justify-between text-xs text-muted">
-              <span>Build activity</span>
-              <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-success" /> Live</span>
-            </div>
-            <div className="flex h-10 items-end gap-1.5">
-              {bars.map((h, i) => (
-                <span
-                  key={i}
-                  className="bar-pulse flex-1 rounded-t bg-gradient-to-t from-primary to-blue"
-                  style={{ height: `${h * 100}%`, animationDelay: `${i * 0.22}s`, animationDuration: `${2 + (i % 4) * 0.4}s` }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-        </div>
 
-        <Chip className="-right-2 top-1 sm:-right-6" delay="0s">
-          <Check size={14} aria-hidden="true" className="text-success" /> Tests passing
-        </Chip>
-        <Chip className="-left-3 bottom-2 sm:-left-8" delay="-3s">
-          <Rocket size={14} aria-hidden="true" className="text-primary" /> Deployed to production
-        </Chip>
-      </motion.div>
+          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.name} (new tab)`} className="relative block aspect-[8/5] overflow-hidden bg-surface">
+            <AnimatePresence initial={false}>
+              <motion.img
+                key={project.slug}
+                src={project.image}
+                alt={`${project.name} website`}
+                width="1200"
+                height="750"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-top"
+                initial={{ opacity: 0, scale: reduce ? 1 : 1.06 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7 }}
+              />
+            </AnimatePresence>
+          </a>
+
+          <div className="flex items-center justify-between gap-3 border-t border-ink/10 px-4 py-3.5 sm:px-5">
+            <div className="min-w-0">
+              <p className="truncate font-display text-lg font-semibold">{project.name}</p>
+              <p className="truncate text-xs text-muted">{project.category}</p>
+            </div>
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/50 bg-primary/10 px-4 py-2 text-xs font-semibold transition-colors hover:bg-primary/20">
+              Visit live site <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 flex justify-center">
+        {slides.map((p, i) => (
+          <button key={p.slug} type="button" onClick={() => setIndex(i)} aria-label={`Show ${p.name}`} aria-pressed={i === index} className="group p-1.5">
+            <span className={`block h-1.5 rounded-full transition-all duration-300 ${i === index ? 'w-7 bg-primary' : 'w-1.5 bg-ink/25 group-hover:bg-ink/50'}`} />
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

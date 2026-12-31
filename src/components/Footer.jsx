@@ -33,10 +33,7 @@ function FooterLink({ to, children }) {
 function Column({ title, children, className = "" }) {
   return (
     <div className={className}>
-      <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-ink">
-        <span aria-hidden="true" className="text-accent-text">
-          /{" "}
-        </span>
+      <h2 className="text-xs font-semibold uppercase tracking-widest text-ink">
         {title}
       </h2>
       <ul className="mt-4 space-y-1.5 text-sm">{children}</ul>
@@ -79,20 +76,6 @@ export default function Footer() {
         aria-hidden="true"
         className="cta-animated absolute inset-x-0 top-0 h-px opacity-70"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-1 overflow-hidden opacity-[0.14]"
-      >
-        <div className="marquee flex w-max whitespace-nowrap font-mono text-[10px] tracking-[0.3em] text-success">
-          {[0, 1].map((n) => (
-            <span key={n} className="pr-8">
-              01010011 01101011 01111001 01010100 01100101 01100011 01101000
-              00100000 01001111 01001110 01001100 01001001 01001110 01000101
-              00100000 11010011 00101110 10110010{" "}
-            </span>
-          ))}
-        </div>
-      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-40 right-0 h-80 w-80 rounded-full"
@@ -158,10 +141,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="col-span-2 lg:col-span-1">
-            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-ink">
-              <span aria-hidden="true" className="text-accent-text">
-                /{" "}
-              </span>
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-ink">
               Contact
             </h2>
             <ul className="mt-4 grid gap-2.5 text-sm sm:grid-cols-2 lg:grid-cols-1">
@@ -212,8 +192,8 @@ export default function Footer() {
         </motion.div>
 
         <nav aria-label="Websites we have built" className="mt-10 border-t border-line pt-6">
-          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-ink">
-            <span aria-hidden="true" className="text-accent-text">/ </span>Websites we have built
+          <p className="text-xs font-semibold uppercase tracking-widest text-ink">
+            Websites we have built
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {projects.map((p) => (

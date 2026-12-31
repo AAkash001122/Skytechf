@@ -12,7 +12,7 @@ function Sprint() {
     <div className="space-y-3">
       {rows.map((r) => (
         <div key={r.label} className="flex items-center gap-3 text-xs text-muted">
-          <span className="w-12 font-mono">{r.label}</span>
+          <span className="w-12">{r.label}</span>
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-ink/10">
             <span className="fill-bar block h-full rounded-full bg-gradient-to-r from-primary to-blue" style={{ animationDelay: r.delay }} />
           </span>
@@ -60,7 +60,7 @@ function Pulse() {
       <svg viewBox="0 0 120 40" className="h-10 flex-1 overflow-visible" fill="none">
         <path d="M0 22H30L38 6L48 36L56 14L62 22H120" pathLength="1" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="heartbeat stroke-accent" />
       </svg>
-      <span className="font-mono text-xs text-success">monitoring</span>
+      <span className="text-xs font-semibold text-success">Looked after</span>
     </div>
   );
 }

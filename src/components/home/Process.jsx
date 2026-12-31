@@ -116,7 +116,7 @@ export default function Process() {
               <span className="h-2.5 w-2.5 rounded-full bg-ink/25" />
               <span className="h-2.5 w-2.5 rounded-full bg-ink/25" />
               <span className="h-2.5 w-2.5 rounded-full bg-ink/25" />
-              <span className="ml-3 font-mono text-xs text-muted">skytech / workflow</span>
+              <span className="ml-3 text-xs text-muted">How your project moves forward</span>
             </div>
 
             <div className="min-h-[19rem] p-6 sm:p-8">
@@ -128,13 +128,10 @@ export default function Process() {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <p className="font-mono text-sm text-muted"># Stage {active + 1} of {steps.length}</p>
-                  <p className="mt-1 font-mono text-sm">
-                    <span className="text-accent-text">$</span> skytech run <span className="text-primary-text">{step.title.toLowerCase()}</span>
-                  </p>
-                  <h3 className="mt-5 text-3xl font-bold">{step.title}</h3>
+                  <p className="text-sm font-semibold text-primary-text">Step {active + 1} of {steps.length}</p>
+                  <h3 className="mt-3 text-3xl font-bold">{step.title}</h3>
                   <p className="mt-2 max-w-xl text-muted">{step.text}</p>
-                  <ul className="mt-5 space-y-2 font-mono text-sm">
+                  <ul className="mt-5 space-y-2.5 text-sm">
                     {step.points.map((p, i) => (
                       <motion.li
                         key={p}
@@ -146,10 +143,6 @@ export default function Process() {
                         <Check size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-success" />{p}
                       </motion.li>
                     ))}
-                    <li aria-hidden="true" className="flex items-center gap-3 text-muted">
-                      <span className="text-accent-text">&gt;</span>
-                      <span className="caret inline-block h-4 w-2 bg-accent" />
-                    </li>
                   </ul>
                 </motion.div>
               </AnimatePresence>

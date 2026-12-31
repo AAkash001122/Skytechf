@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { site } from '../../config/site';
 import useLite from '../../hooks/useLite';
 import { Container } from '../Section';
@@ -8,8 +8,8 @@ import Button from '../Button';
 import HeroVisual from './HeroVisual';
 import HeroTelemetry from './HeroTelemetry';
 import NetworkCanvas from './NetworkCanvas';
-import LiveStatus from './LiveStatus';
 
+const promises = ['Weekly progress demos', 'You own the code', 'Support after launch'];
 const outcomes = ['grow your business.', 'scale your startup.', 'automate your work.', 'win more customers.'];
 
 /** The end of the headline, changing every few seconds. */
@@ -48,7 +48,7 @@ export default function Hero() {
 
       <Container className="relative grid items-center gap-10 pb-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
         <motion.div initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.09 } } }}>
-          <motion.p variants={item} className="glass inline-flex items-center gap-2.5 rounded-full border border-success/30 px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-ink/80">
+          <motion.p variants={item} className="glass inline-flex items-center gap-2.5 rounded-full border border-success/30 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-ink/80">
             <span className="relative flex h-2 w-2" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
@@ -73,11 +73,14 @@ export default function Hero() {
             <Button to="/portfolio" variant="secondary" className="px-7 py-3.5 text-base">View Our Work</Button>
           </motion.div>
 
-          <motion.p variants={item} className="mt-6 flex items-start gap-2 font-mono text-xs text-muted sm:text-sm">
-            <span aria-hidden="true" className="text-success">$</span>
-            <span>{site.trustLine}<span aria-hidden="true" className="caret ml-1 inline-block h-3.5 w-1.5 translate-y-0.5 bg-success/80" /></span>
-          </motion.p>
-          <motion.div variants={item}><LiveStatus /></motion.div>
+          <motion.ul variants={item} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink/85">
+            {promises.map((text) => (
+              <li key={text} className="flex items-center gap-2">
+                <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-success/15 text-success"><Check size={12} strokeWidth={3} /></span>
+                {text}
+              </li>
+            ))}
+          </motion.ul>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: 'easeOut' }} className="min-w-0">

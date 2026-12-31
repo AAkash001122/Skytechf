@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ShieldCheck } from 'lucide-react';
 import useLite from '../hooks/useLite';
-import Terminal, { scriptBuild, scriptCloud, scriptScan, scriptSecurity } from './welcome/Terminal';
 
 /**
  * Animated, IT-inspired section backgrounds (one `variant` per landing section).
  *
- *   hero    perspective grid floor, drifting binary digits, light particles, soft sweeping light
+ *   hero    perspective grid floor, light particles, soft sweeping light
  *   nodes   connected network nodes with flowing data lines                   (About)
  *   glow    soft pulsing light behind card grids                              (Services)
- *   tech    floating code/technology tokens                                   (Technologies)
+ *   tech    soft glows and a cloud outline                                   (Technologies)
  *   geo     slow geometric outlines with angled gradient lighting             (Why SkyTeck)
  *   flow    workflow lines with data packets travelling along them            (How we work)
  *   grid    perspective digital grid with gentle particles                    (Career)
  *   network glowing network connections along the edges                       (Contact)
  *
  * Cyber/cloud layers mixed into the variants: Streams (data falling), ScanBeam, CloudDiagram (cloud + servers with
- * data packets), Radar (security sweep), TerminalPanel (holographic live terminal, mounted only while on screen).
+ * data packets), Radar (security sweep).
  *
  * Everything is CSS/SVG transform+opacity animation (compositor friendly). Counts shrink on small screens, the
  * parallax and SMIL motion switch off for reduced-motion, and the layer fades out at its top/bottom edges so
@@ -57,38 +56,6 @@ function Dots({ n, seed = 1, wide }) {
       />
     );
   });
-}
-
-function Digits({ n, seed = 1, wide }) {
-  const count = wide ? n : Math.ceil(n / 3);
-  return Array.from({ length: count }, (_, i) => {
-    const len = 1 + Math.floor(rnd(seed + i * 17) * 6);
-    const text = Array.from({ length: len }, (__, k) => (rnd(seed + i * 19 + k) > 0.5 ? '1' : '0')).join('');
-    const green = rnd(seed + i * 23) > 0.8;
-    return (
-      <span
-        key={i}
-        className={`drift-up absolute font-mono text-[11px] tracking-widest ${green ? 'text-success/60' : 'text-blue-300/50'}`}
-        style={{ left: `${rnd(seed + i * 2) * 100}%`, top: `${40 + rnd(seed + i * 4) * 60}%`, '--dur': `${26 + rnd(seed + i * 29) * 24}s`, '--delay': `${-rnd(seed + i * 31) * 40}s` }}
-      >
-        {text}
-      </span>
-    );
-  });
-}
-
-const TOKENS = ['</>', '{ }', 'npm', 'git', 'API', 'JSON', '0x1F', 'SQL', 'async', '=>', 'docker', 'React', 'Node', 'AWS', 'TS'];
-function CodeTokens({ wide }) {
-  const list = wide ? TOKENS : TOKENS.slice(0, 5);
-  return list.map((t, i) => (
-    <span
-      key={t}
-      className="drift-up absolute rounded-md border border-blue-400/15 bg-blue-500/5 px-2 py-0.5 font-mono text-[11px] text-blue-200/35"
-      style={{ left: i % 4 === 0 ? `${1 + rnd(i + 3) * 5}%` : `${58 + rnd(i * 5 + 2) * 38}%`, top: `${45 + rnd(i * 3 + 9) * 55}%`, '--dur': `${30 + rnd(i + 40) * 30}s`, '--delay': `${-rnd(i + 70) * 50}s` }}
-    >
-      {t}
-    </span>
-  ));
 }
 
 /** Perspective grid; the inner plane slides one cell per loop so it looks like flying forward (transform only). */
@@ -196,7 +163,6 @@ export function CloudDiagram({ idp, animateMotion, className }) {
   return (
     <svg viewBox="0 0 320 210" className={`absolute ${className}`} fill="none">
       <path d="M96 104 C62 104 62 62 96 60 C98 28 142 22 158 48 C180 30 218 46 212 76 C246 78 246 104 212 104 Z" stroke="rgba(147,197,253,.75)" strokeWidth="1.4" fill="rgba(37,99,235,.10)" />
-      <text x="160" y="84" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="rgba(191,219,254,.8)">CLOUD</text>
       {links.map(([d, k]) => (
         <g key={k}>
           <path id={`${idp}-${k}`} d={d} stroke="rgba(59,130,246,.35)" strokeWidth="1.2" />
@@ -236,20 +202,6 @@ export function Radar({ className }) {
   );
 }
 
-const SCRIPTS = { build: scriptBuild, cloud: scriptCloud, scan: scriptScan, security: scriptSecurity };
-/** Holographic terminal. Only mounted while its section is on screen, so off-screen sections cost nothing. */
-function TerminalPanel({ script, title, active, reduce, className }) {
-  if (!active) return null;
-  return (
-    <div className={`float-y absolute ${className}`}>
-      <div className="relative overflow-hidden rounded-xl">
-        <Terminal title={title} lines={SCRIPTS[script]} rows={7} animate={!reduce} />
-        <span className="scan-line pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-transparent via-blue-400/15 to-transparent motion-reduce:hidden" />
-      </div>
-    </div>
-  );
-}
-
 /** Phones get one still picture: no moving layers, so scrolling stays light. */
 function StillBackdrop() {
   return (
@@ -268,7 +220,6 @@ function MovingBackdrop({ variant }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const wide = useWide();
-  const inView = useInView(ref, { margin: '120px' });
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const px = !reduce && wide; // parallax only where it is cheap and welcome
   const d = (n) => (px ? n : 0);
@@ -286,7 +237,6 @@ function MovingBackdrop({ variant }) {
           <Glow className="orb-b -right-32 top-1/3 size-[40rem]" />
           <Layer progress={scrollYProgress} depth={d(26)}><GridFloor /></Layer>
           <Layer progress={scrollYProgress} depth={d(46)}><Dots n={30} seed={11} wide={wide} /></Layer>
-          <Layer progress={scrollYProgress} depth={d(70)}><Digits n={16} seed={5} wide={wide} /></Layer>
           <Streams n={9} seed={3} wide={wide} />
           <ScanBeam />
           <div className="sweep absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12" style={{ background: 'linear-gradient(90deg, transparent, rgba(96,165,250,.07), transparent)' }} />
@@ -297,7 +247,6 @@ function MovingBackdrop({ variant }) {
           <Glow className="orb-a -right-32 -top-24 size-[36rem]" />
           <Layer progress={scrollYProgress} depth={d(24)}><div className="absolute inset-0 opacity-45"><NodeNet nodes={NODES_ABOUT} links={LINKS_ABOUT} /></div></Layer>
           <Layer progress={scrollYProgress} depth={d(40)}><Dots n={12} seed={21} wide={wide} /></Layer>
-          <Layer progress={scrollYProgress} depth={d(16)}><TerminalPanel script="security" title="secops@skytech: ~" active={inView && wide} reduce={reduce} className="right-[3%] top-[14%] hidden w-80 opacity-70 xl:block" /></Layer>
         </>
       )}
       {variant === 'glow' && (
@@ -315,7 +264,6 @@ function MovingBackdrop({ variant }) {
         <>
           <Glow className="orb-b right-0 top-0 size-[34rem]" tone="navy" />
           <Glow className="orb-a -left-24 bottom-0 size-[30rem]" tone="sky" />
-          <Layer progress={scrollYProgress} depth={d(34)}><CodeTokens wide={wide} /></Layer>
           <Layer progress={scrollYProgress} depth={d(18)}><Dots n={14} seed={41} wide={wide} /></Layer>
           <Layer progress={scrollYProgress} depth={d(26)}><CloudDiagram idp="ct" animateMotion={!reduce} className="-left-6 bottom-[2%] hidden w-80 opacity-25 lg:block" /></Layer>
           <ScanBeam />
@@ -334,7 +282,6 @@ function MovingBackdrop({ variant }) {
           <Glow className="pulse-glow left-1/2 top-1/2 size-[44rem] -translate-x-1/2 -translate-y-1/2" tone="navy" />
           <Layer progress={scrollYProgress} depth={d(20)}><div className="absolute inset-x-0 bottom-0 h-[60%] opacity-55"><Flow animateMotion={!reduce} /></div></Layer>
           <Layer progress={scrollYProgress} depth={d(36)}><Dots n={8} seed={51} wide={wide} /></Layer>
-          <Layer progress={scrollYProgress} depth={d(14)}><TerminalPanel script="cloud" title="deploy@cloud: ~" active={inView && wide} reduce={reduce} className="-left-4 top-[8%] hidden w-72 opacity-45 2xl:block" /></Layer>
         </>
       )}
       {variant === 'grid' && (
@@ -342,7 +289,6 @@ function MovingBackdrop({ variant }) {
           <Glow className="orb-a left-1/4 -top-20 size-[34rem]" />
           <Layer progress={scrollYProgress} depth={d(22)}><GridFloor /></Layer>
           <Layer progress={scrollYProgress} depth={d(44)}><Dots n={22} seed={61} wide={wide} /></Layer>
-          <Layer progress={scrollYProgress} depth={d(14)}><TerminalPanel script="build" title="sky@lab: ~/careers" active={inView && wide} reduce={reduce} className="right-[4%] top-[16%] hidden w-80 opacity-70 xl:block" /></Layer>
         </>
       )}
       {variant === 'network' && (

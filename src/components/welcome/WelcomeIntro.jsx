@@ -3,21 +3,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Volume2, VolumeX, X } from 'lucide-react';
 import logo from '../../assets/Skyteck.png';
 import { playWelcome, setWelcomeMuted, stopWelcome } from '../../audio/audioManager';
-import BinaryRain from './BinaryRain';
 import TechScene from './TechScene';
-import Terminal, { scriptBuild, scriptScan } from './Terminal';
 
 const AUTO_CLOSE_MS = 10000;
 const HEADING = ['WELCOME', 'TO', 'SKYTECK', 'WORLD'];
 const ease = [0.22, 1, 0.36, 1];
-
-const SNIPPETS = [
-  { t: 'const app = await sky.deploy();', x: '4%', y: '14%', d: 0 },
-  { t: 'SELECT * FROM leads WHERE new;', x: '70%', y: '9%', d: 1.2 },
-  { t: 'ssh deploy@edge-01 -p 22', x: '6%', y: '78%', d: 2.1 },
-  { t: '{ "status": "ok", "uptime": 99.99 }', x: '66%', y: '84%', d: 0.6 },
-  { t: '0xFF3A  0x00B7  0x7E21', x: '40%', y: '4%', d: 1.7 },
-];
 
 /** Concentric rotating rings + orbiting nodes behind the logo (holographic feel). */
 function HoloRings() {
@@ -184,19 +174,7 @@ export default function WelcomeIntro({ open, onClose }) {
         >
           <div aria-hidden="true" className="absolute inset-0 opacity-70"><TechScene animate={!reduce} /></div>
           <CircuitBackdrop />
-          <BinaryRain animate={!reduce} />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(70% 70% at 50% 50%, transparent 35%, rgba(5,9,20,0.7) 100%)' }} />
-
-          {SNIPPETS.map((s) => (
-            <span
-              key={s.t}
-              aria-hidden="true"
-              className="float-y pointer-events-none absolute hidden rounded border border-blue-400/20 bg-blue-500/5 px-2 py-1 font-mono text-[10px] text-blue-200/55 backdrop-blur-sm md:block"
-              style={{ left: s.x, top: s.y, animationDelay: `${s.d}s` }}
-            >
-              {s.t}
-            </span>
-          ))}
 
           <div className="absolute inset-0 overflow-y-auto">
             <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
@@ -207,35 +185,14 @@ export default function WelcomeIntro({ open, onClose }) {
                 transition={{ duration: reduce ? 0.2 : 0.8, ease }}
                 className="relative w-full max-w-xl"
               >
-                {/* flanking live terminals, wide screens only */}
-                <motion.div {...rise(0.9)} className="pointer-events-none absolute right-full top-1/2 mr-8 hidden w-80 -translate-y-1/2 xl:block">
-                  <Terminal title="sky@lab: ~/skyteck — build" lines={scriptBuild} rows={8} animate={!reduce} />
-                  <div className="mt-3 rounded-xl border border-blue-400/25 bg-[#06102A]/70 p-3 backdrop-blur-md" aria-hidden="true">
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-blue-200/70">System load</p>
-                    <div className="mt-2 flex h-10 items-end gap-1">
-                      {[0.5, 0.8, 0.4, 0.95, 0.6, 0.75, 0.45, 0.9, 0.55, 0.7].map((v, i) => (
-                        <span key={i} className="bar-pulse w-full rounded-sm bg-gradient-to-t from-blue-600 to-green-400/80" style={{ height: `${v * 100}%`, animationDelay: `${i * 0.18}s` }} />
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-                <motion.div {...rise(1.1)} className="pointer-events-none absolute left-full top-1/2 ml-8 hidden w-80 -translate-y-1/2 xl:block">
-                  <Terminal title="security-scan.sh — edge-01" lines={scriptScan} rows={8} animate={!reduce} />
-                  <div className="mt-3 rounded-xl border border-blue-400/25 bg-[#06102A]/70 p-3 font-mono text-[10px] text-blue-200/70 backdrop-blur-md" aria-hidden="true">
-                    <div className="flex justify-between"><span>FIREWALL</span><span className="text-green-300">ACTIVE</span></div>
-                    <div className="mt-1 flex justify-between"><span>ENCRYPTION</span><span className="text-green-300">AES-256</span></div>
-                    <div className="mt-1 flex justify-between"><span>THREATS</span><span className="text-green-300">0</span></div>
-                  </div>
-                </motion.div>
-
                 <div className="relative overflow-hidden rounded-3xl border border-blue-300/25 bg-[#0B1530]/70 px-5 pb-0 pt-5 text-center shadow-[0_30px_120px_-20px_rgba(37,99,235,0.6),inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl sm:px-10 sm:pt-6">
                   <HudCorners />
                   <div aria-hidden="true" className="scan-line pointer-events-none absolute inset-x-0 top-0 h-10 bg-linear-to-b from-transparent via-blue-400/15 to-transparent" />
                   <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-blue-300/70 to-transparent" />
 
                   <div className="relative z-10 flex items-center justify-between gap-3">
-                    <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-blue-200/70">
-                      <span aria-hidden="true" className="caret size-1.5 rounded-full bg-green-400" /> Sys online <span aria-hidden="true" className="hidden sm:inline">// secure link</span>
+                    <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-blue-200/80">
+                      <span aria-hidden="true" className="size-1.5 rounded-full bg-green-400" /> Open for new projects
                     </p>
                     <div className="flex items-center gap-2">
                       <button
@@ -300,9 +257,11 @@ export default function WelcomeIntro({ open, onClose }) {
                     Innovating Today, Building Tomorrow.
                   </motion.p>
 
-                  <motion.div {...rise(1.2)} className="relative mt-5 xl:hidden">
-                    <Terminal title="sky@lab: ~/skyteck" lines={scriptBuild} rows={5} animate={!reduce} className="text-left" />
-                  </motion.div>
+                  <motion.ul {...rise(1.2)} className="relative mt-5 flex flex-wrap justify-center gap-2 text-xs font-semibold text-blue-50">
+                    {['Websites', 'Web applications', 'Business software', 'Online stores'].map((name) => (
+                      <li key={name} className="rounded-full border border-blue-300/25 bg-white/5 px-3 py-1.5">{name}</li>
+                    ))}
+                  </motion.ul>
 
                   <motion.div className="relative mt-6 flex flex-col items-center gap-3" {...rise(1.3)}>
                     <button
@@ -320,13 +279,7 @@ export default function WelcomeIntro({ open, onClose }) {
                     )}
                   </motion.div>
 
-                  <div aria-hidden="true" className="relative -mx-5 mt-6 overflow-hidden border-t border-blue-400/20 bg-blue-500/5 py-1.5 sm:-mx-10">
-                    <div className="marquee flex w-max whitespace-nowrap font-mono text-[10px] tracking-[0.3em] text-green-400/60">
-                      {[0, 1].map((n) => (
-                        <span key={n} className="pr-8">01001000 01000101 01001100 01001100 01001111 00100000 01010111 01001111 01010010 01001100 01000100 00100000 10110010 01101001 11010011 00101110 </span>
-                      ))}
-                    </div>
-                  </div>
+                  <div aria-hidden="true" className="h-6" />
                   <div aria-hidden="true" className="-mx-5 h-0.5 bg-blue-950 sm:-mx-10">
                     {started && <div className="countdown h-full bg-linear-to-r from-blue-500 to-green-400" />}
                   </div>

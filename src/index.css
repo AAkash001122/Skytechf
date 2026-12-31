@@ -477,16 +477,6 @@ header.sticky::after {
 }
 
 /* IT details that cost nothing to draw: numbered section labels on the website, corner ticks on its cards */
-main { counter-reset: sec; }
-main section[id] h2.text-balance { counter-increment: sec; }
-main section[id] h2.text-balance::before {
-  content: 'SEC_0' counter(sec) ' ::';
-  display: block;
-  margin-bottom: 0.6rem;
-  font: 600 0.7rem/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.3em;
-  -webkit-text-fill-color: color-mix(in srgb, var(--color-success) 80%, transparent);
-}
 main .card-bright {
   --tick: color-mix(in srgb, var(--color-primary) 70%, transparent);
   background-image:
