@@ -35,10 +35,8 @@ function Preview({ id, label }) {
             <motion.span className="absolute -left-1.5 -top-1 size-7 rounded-full border border-dashed border-primary/70" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: 'linear' }} />
             <MousePointer2 size={18} className="relative fill-primary text-white drop-shadow-[0_0_6px_var(--color-primary)]" />
             <span className="absolute left-4 top-5 flex items-center gap-1 overflow-hidden whitespace-nowrap rounded border border-primary/60 bg-[#030712] px-2 py-1 font-mono text-[11px] font-bold text-white shadow-[0_0_10px_var(--color-primary)]">
-              <motion.span className="size-1 rounded-full bg-green-400" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />
-              <span className="text-primary">&gt;</span>
-              {label}
-              <motion.span className="inline-block h-0.5 w-1.5 self-end bg-primary" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+              <span className="flex size-5 items-center justify-center bg-gradient-to-br from-primary to-blue text-[9px] font-black text-white [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]">AK</span>
+              <span className="uppercase tracking-widest">{label}</span>
               <motion.span className="absolute bottom-0 left-0 h-px bg-primary" animate={{ width: ['0%', '100%'] }} transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }} />
             </span>
           </span>

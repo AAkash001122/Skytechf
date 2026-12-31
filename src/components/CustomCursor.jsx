@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { usePalette } from '../theme/PaletteContext';
 
 const CLICKABLE = 'a, button, label, select, summary, [role="button"], [role="radio"], [role="tab"]';
+const MONOGRAM = 'AK'; // the founder's mark, shown in the emblem beside the name
 const TEXT_FIELD = 'input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable="true"]';
 
 /** The mouse cursor chosen in the admin panel, drawn on a canvas above the page. Mouse devices only. */
@@ -50,19 +51,10 @@ export default function CustomCursor() {
       ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
     };
 
-    // The signature cursor: a light trail and precision reticle around a sleek arrow, with a glass name plate
-    // (microchip badge, name, the admin's own line). It locks on to whatever can be clicked.
+    // The signature cursor: a light trail and reticle around a sleek arrow, with a HUD plate carrying the AK emblem
+    // and the name. It locks on to whatever can be clicked.
     const lockBox = { x: 0, y: 0, w: 0, h: 0, on: 0 };
     let wake3d = [];
-    const rounded = (x, y, w, h, r) => {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    };
     // A ring of light that runs around whatever it strokes (plain colour where conic gradients are missing).
     const sheen = (x, y, turn) => {
       if (!ctx.createConicGradient) return color;
@@ -153,7 +145,7 @@ export default function CustomCursor() {
       }
       if (pointer.text) return;
 
-      // Reticle: two arcs turning against each other, with four compass dots.
+      // Reticle: two arcs turning around the pointer.
       const r = (pointer.hover ? 21 : 15) * (pointer.down ? 0.75 : 1);
       ctx.shadowColor = color;
       ctx.shadowBlur = 10;
@@ -165,142 +157,114 @@ export default function CustomCursor() {
         ctx.stroke();
       });
       ctx.shadowBlur = 0;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.5;
-      ctx.setLineDash([2, 5]);
-      ctx.lineDashOffset = clock / 60;
-      circle(follow.x, follow.y, r + 5);
-      ctx.stroke();
-      ctx.setLineDash([]);
       ctx.globalAlpha = pointer.hover ? 0.16 : 0;
       ctx.fillStyle = color;
       circle(follow.x, follow.y, r);
       ctx.fill();
       ctx.globalAlpha = 1;
-      for (let i = 0; i < 4; i += 1) {
-        const a = -clock / 900 + (i * Math.PI) / 2;
-        ctx.fillStyle = i === 0 ? green : '#ffffff';
-        circle(follow.x + Math.cos(a) * (r + 5), follow.y + Math.sin(a) * (r + 5), 1.4);
-        ctx.fill();
-      }
 
-      // Name plate.
-      const letters = [...cursorName.toUpperCase()];
-      const rest = letters.slice(1);
+      // The HUD plate: cut corners, the AK emblem, the full name and one line of status.
+      const name = cursorName.toUpperCase();
       const state = pointer.down ? 'RUN' : pointer.hover ? 'SELECT' : 'ONLINE';
       const second = cursorTag || `${state}  ${Math.round(pointer.x)} : ${Math.round(pointer.y)}`;
-      const nameFont = '800 12.5px "Segoe UI", system-ui, sans-serif';
-      const lineFont = '600 8px Consolas, Menlo, monospace';
-      const gap = 1.6;
+      const nameFont = '800 13px "Segoe UI", system-ui, sans-serif';
+      const lineFont = '600 8.5px Consolas, Menlo, monospace';
+      const gap = 2.4;
       ctx.font = nameFont;
-      const nameWidth = rest.reduce((sum, c) => sum + ctx.measureText(c).width + gap, 0);
+      const nameWidth = [...name].reduce((sum, c) => sum + ctx.measureText(c).width + gap, 0);
       ctx.font = lineFont;
-      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width)) + 52;
-      const height = 34;
+      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width + 11)) + 56;
+      const height = 38;
       const x = follow.x + 20 + width <= window.innerWidth ? follow.x + 20 : follow.x - width - 14;
       const y = follow.y + 22 + height <= window.innerHeight ? follow.y + 22 : follow.y - height - 16;
 
+      const plate = () => {
+        const cut = 9;
+        ctx.beginPath();
+        ctx.moveTo(x + cut, y);
+        ctx.lineTo(x + width, y);
+        ctx.lineTo(x + width, y + height - cut);
+        ctx.lineTo(x + width - cut, y + height);
+        ctx.lineTo(x, y + height);
+        ctx.lineTo(x, y + cut);
+        ctx.closePath();
+      };
       const glass = ctx.createLinearGradient(x, y, x + width, y + height);
-      glass.addColorStop(0, 'rgba(10, 18, 40, 0.95)');
-      glass.addColorStop(1, 'rgba(2, 6, 18, 0.92)');
-      ctx.save();
-      rounded(x, y, width, height, 10);
+      glass.addColorStop(0, 'rgba(9, 20, 42, 0.96)');
+      glass.addColorStop(1, 'rgba(2, 6, 18, 0.94)');
+      plate();
       ctx.shadowColor = color;
-      ctx.shadowBlur = 20;
+      ctx.shadowBlur = 18;
       ctx.fillStyle = glass;
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.clip();
-      // A glint of light passing over the glass.
-      const glintAt = x - 40 + ((clock % 2800) / 2800) * (width + 80);
-      const glint = ctx.createLinearGradient(glintAt - 18, 0, glintAt + 18, 0);
-      glint.addColorStop(0, 'rgba(255,255,255,0)');
-      glint.addColorStop(0.5, 'rgba(255,255,255,0.14)');
-      glint.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = glint;
-      ctx.fillRect(x, y, width, height);
-      ctx.restore();
-      rounded(x + 0.5, y + 0.5, width - 1, height - 1, 10);
-      ctx.strokeStyle = sheen(x + width / 2, y + height / 2, clock / 420);
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = sheen(x + width / 2, y + height / 2, clock / 520);
+      ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Microchip badge holding the first letter, pins and all.
-      const chip = { x: x + 9, y: y + 7, s: 20 };
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.85;
-      [5, 10, 15].forEach((o) => {
-        [[chip.x + o, chip.y, 0, -3], [chip.x + o, chip.y + chip.s, 0, 3], [chip.x, chip.y + o, -3, 0], [chip.x + chip.s, chip.y + o, 3, 0]].forEach(([px, py, dx, dy]) => {
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(px + dx, py + dy);
-          ctx.stroke();
-        });
-      });
-      ctx.globalAlpha = 1;
-      const core = ctx.createLinearGradient(chip.x, chip.y, chip.x + chip.s, chip.y + chip.s);
+      // The AK emblem: a filled hexagon inside a second, slowly turning one.
+      const cx = x + 21;
+      const cy = y + height / 2;
+      const hexagon = (radius, turn) => {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i += 1) {
+          const a = turn + (i * Math.PI) / 3;
+          ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+        }
+        ctx.closePath();
+      };
+      const core = ctx.createLinearGradient(cx - 12, cy - 12, cx + 12, cy + 12);
       core.addColorStop(0, color);
       core.addColorStop(1, '#2563eb');
-      rounded(chip.x, chip.y, chip.s, chip.s, 5);
+      hexagon(12.5, -Math.PI / 2);
       ctx.fillStyle = core;
       ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.7;
+      ctx.setLineDash([9, 6]);
+      hexagon(16, -Math.PI / 2 + clock / 1600);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'center';
-      ctx.font = nameFont;
+      ctx.font = '900 11px "Segoe UI", system-ui, sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(letters[0] ?? '>', chip.x + chip.s / 2, chip.y + chip.s / 2 + 0.5);
+      ctx.fillText(MONOGRAM, cx, cy + 0.5);
       ctx.textAlign = 'left';
 
-      // The rest of the name, with a band of colour flowing through the letters.
-      const flow = ctx.createLinearGradient(x + 34, 0, x + 34 + nameWidth, 0);
+      // The full name, with a band of colour flowing through the letters.
+      const left = x + 45;
+      const flow = ctx.createLinearGradient(left, 0, left + nameWidth, 0);
       const peak = (clock % 2400) / 2400;
       flow.addColorStop(0, '#ffffff');
       flow.addColorStop(Math.max(0.01, Math.min(0.99, peak)), color);
       flow.addColorStop(1, '#ffffff');
+      ctx.font = nameFont;
       ctx.fillStyle = flow;
-      let at = x + 35;
-      rest.forEach((c) => {
-        ctx.fillText(c, at, y + 12.5);
+      let at = left;
+      [...name].forEach((c) => {
+        ctx.fillText(c, at, y + 13.5);
         at += ctx.measureText(c).width + gap;
       });
-      ctx.font = lineFont;
-      ctx.fillStyle = pointer.hover ? color : green;
-      ctx.fillText(second, x + 35, y + 25);
+      // Status light and line.
       ctx.fillStyle = green;
-      ctx.globalAlpha = 0.55 + Math.sin(clock / 260) * 0.45;
-      circle(x + width - 9, y + 9, 2.2);
+      ctx.globalAlpha = 0.6 + Math.sin(clock / 260) * 0.4;
+      circle(left + 2.5, y + 27, 2.2);
       ctx.fill();
       ctx.globalAlpha = 1;
+      ctx.font = lineFont;
+      ctx.fillStyle = pointer.hover ? color : '#9fb3d1';
+      ctx.fillText(second, left + 9, y + 27.5);
 
-      // A signature stroke that writes itself under the plate, again and again.
-      const written = calm ? 1 : Math.min(1, (clock % 3600) / 1500);
-      const ink = ctx.createLinearGradient(x, 0, x + width, 0);
-      ink.addColorStop(0, 'rgba(255,255,255,0)');
-      ink.addColorStop(0.5, color);
-      ink.addColorStop(1, '#ffffff');
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      for (let i = 0; i <= 40 * written; i += 1) {
-        const t = i / 40;
-        const px = x + 8 + (width - 16) * t;
-        const py = y + height + 5 + Math.sin(t * Math.PI * 3) * 2.6 * (1 - t * 0.6);
-        ctx[i ? 'lineTo' : 'moveTo'](px, py);
-      }
-      ctx.stroke();
-
-      // Two satellites circling the reticle, each with a short tail.
-      for (let k = 0; k < 2; k += 1) {
-        const lead = clock / 380 + k * Math.PI;
-        for (let i = 0; i < 6; i += 1) {
-          ctx.globalAlpha = 1 - i / 6;
-          ctx.fillStyle = k ? green : color;
-          circle(follow.x + Math.cos(lead - i * 0.13) * (r + 10), follow.y + Math.sin(lead - i * 0.13) * (r + 10), 2 - i * 0.25);
-          ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
+      // A data pulse running along the bottom edge.
+      const run = left + (((clock % 1900) / 1900) * (width - 72));
+      const pulse = ctx.createLinearGradient(run, 0, run + 22, 0);
+      pulse.addColorStop(0, 'rgba(255,255,255,0)');
+      pulse.addColorStop(1, '#ffffff');
+      ctx.fillStyle = pulse;
+      ctx.fillRect(run, y + height - 1.6, 22, 1.8);
 
       // The arrow, on top of everything.
       ctx.save();

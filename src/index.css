@@ -216,7 +216,7 @@
   background:
     radial-gradient(50% 70% at 20% 0%, color-mix(in srgb, var(--color-blue) 13%, transparent), transparent 70%),
     radial-gradient(45% 70% at 85% 100%, color-mix(in srgb, var(--color-primary) 8%, transparent), transparent 70%),
-    color-mix(in srgb, var(--color-surface) 85%, var(--color-ink) 4%);
+    color-mix(in srgb, var(--color-surface) 58%, transparent);
 }
 
 @utility dot-grid {
@@ -526,3 +526,36 @@ main .card-bright {
   box-shadow: 0 0 14px -2px var(--color-primary);
 }
 .admin-main h1.flex::before { margin-right: 0; flex: none; }
+
+/* Section label drawn as a small terminal tag: live node, cut corners and a data line running through it. */
+.hud-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.85rem;
+  font: 700 0.7rem/1.2 Consolas, Menlo, monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-accent-text, var(--color-primary-text));
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-primary), inset -2px 0 0 var(--color-blue);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.hud-tag i {
+  width: 6px;
+  height: 6px;
+  background: var(--color-success);
+  box-shadow: 0 0 8px var(--color-success);
+}
+.hud-tag b {
+  width: 1.75rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent) 0 0 / 200% 100%;
+  animation: hud-run 1.8s linear infinite;
+}
+@keyframes hud-run {
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-tag b { animation: none; }
+}

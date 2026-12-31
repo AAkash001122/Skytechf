@@ -39,7 +39,7 @@ import CommandPalette from "./CommandPalette";
 import useIdleLogout from "./useIdleLogout";
 import { SignatureBadge, SystemClock } from "./SystemBadges";
 import { BrandGlyph } from "./BrandIcon";
-import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
+import WaveField from "../components/WaveField";
 import BinaryRain from "../components/welcome/BinaryRain";
 import { CloudDiagram } from "../components/SectionBackdrop";
 
@@ -70,7 +70,7 @@ function AdminBackdrop() {
         }}
       />
       <div className="grid-fade absolute inset-0 opacity-[0.18]" />
-      <CircuitBackdrop className="opacity-[0.07]" />
+      <WaveField lite={!wide} className="opacity-40" />
       {wide && (
         <>
           {!reduce && (

@@ -11,9 +11,12 @@ export function SectionHeading({ eyebrow, title, text, className = '' }) {
     <Reveal className={`relative max-w-2xl ${className}`}>
       <span aria-hidden="true" className={`heading-glow top-1/2 -translate-y-1/2 ${className.includes('text-center') ? 'left-1/2 -translate-x-1/2' : '-left-10'}`} />
       {eyebrow && (
-        <p className={`mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-accent-text ${className.includes('text-center') ? 'justify-center' : ''}`}>
-          <span aria-hidden="true" className="h-0.5 w-6 rounded-full bg-gradient-to-r from-primary to-blue" />
-          {eyebrow}
+        <p className={`mb-4 flex ${className.includes('text-center') ? 'justify-center' : ''}`}>
+          <span className="hud-tag">
+            <i aria-hidden="true" />
+            {eyebrow}
+            <b aria-hidden="true" />
+          </span>
         </p>
       )}
       <h2 className="text-balance text-3xl font-bold sm:text-4xl md:text-5xl">{title}</h2>
