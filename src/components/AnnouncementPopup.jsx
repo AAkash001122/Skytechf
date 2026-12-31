@@ -60,6 +60,28 @@ function Confetti({ colors, count }) {
   );
 }
 
+/** Circuit board drawn behind the logo, with light running along the traces. */
+function Circuit({ color }) {
+  const paths = ['M0 34H70L88 52H128', 'M0 96H52L66 110H112', 'M24 200V150L52 122H104', 'M400 30H338L320 48H276', 'M400 108H356L340 92H290', 'M372 200V160L344 132H298', 'M140 0V18L158 36', 'M262 0V20L244 38'];
+  const pads = [[128, 52], [112, 110], [104, 122], [276, 48], [290, 92], [298, 132], [158, 36], [244, 38]];
+  return (
+    <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none">
+      {paths.map((d, i) => (
+        <g key={d}>
+          <path d={d} stroke="#ffffff" strokeOpacity="0.14" strokeWidth="1.2" />
+          <path d={d} stroke={i % 2 ? color : '#ffffff'} strokeWidth="1.4" className="dash-flow" style={{ animationDuration: `${1.2 + (i % 4) * 0.3}s` }} />
+        </g>
+      ))}
+      {pads.map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <circle cx={x} cy={y} r="3.5" fill="#070b18" stroke={color} strokeWidth="1.4" />
+          <circle cx={x} cy={y} r="1.2" fill="#fff" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 function Card({ item, onClose }) {
   const reduce = useReducedMotion();
   const lite = useLite();
@@ -67,6 +89,8 @@ function Card({ item, onClose }) {
   const [titleDone, setTitleDone] = useState(false);
   const close = useRef(null);
   const gradient = `linear-gradient(135deg, ${style.from}, ${style.to})`;
+  const ring = `conic-gradient(from var(--hud-angle), ${style.from}, #ffffff 9%, ${style.from} 18%, #1e293b 34%, ${style.to} 55%, #1e293b 78%, ${style.from})`;
+  const turning = reduce || lite ? undefined : 'hud-turn 4.5s linear infinite';
 
   useEffect(() => {
     close.current?.focus({ preventScroll: true });
@@ -76,66 +100,75 @@ function Card({ item, onClose }) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <motion.div className="absolute inset-0 bg-[#02040c]/80 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-        <div className="absolute inset-0" style={{ background: `radial-gradient(50% 45% at 50% 45%, ${style.from}40, transparent 70%)` }} />
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-5">
+      <motion.div className="absolute inset-0 bg-[#02040c]/85 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+        <div className="absolute inset-0" style={{ background: `radial-gradient(48% 48% at 50% 48%, ${style.from}45, transparent 70%)` }} />
+        <div className="grid-fade absolute inset-0 opacity-20" />
       </motion.div>
 
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-label={item.title}
-        initial={{ opacity: 0, scale: 0.88, y: 40 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 20 }}
-        transition={{ type: 'spring', stiffness: 210, damping: 22 }}
-        className="theme-dark relative w-full max-w-[28rem] overflow-hidden rounded-[2rem] border border-white/15 bg-[#0b1122] text-center"
-        style={{ boxShadow: `0 40px 110px -30px ${style.from}, 0 30px 60px -30px #000` }}
+        initial={{ opacity: 0, scale: 0.85, y: 50, rotateX: reduce ? 0 : 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+        exit={{ opacity: 0, scale: 0.93, y: 24 }}
+        transition={{ type: 'spring', stiffness: 190, damping: 21 }}
+        style={{ transformPerspective: 1100 }}
+        className="theme-dark relative w-full max-w-[29rem]"
       >
-        <button ref={close} type="button" onClick={onClose} aria-label="Close announcement" className="absolute right-3.5 top-3.5 z-10 rounded-full bg-black/30 p-2 text-white backdrop-blur transition-all hover:rotate-90 hover:bg-black/55">
-          <X size={17} aria-hidden="true" />
-        </button>
+        {['-left-2.5 -top-2.5 rounded-tl-2xl border-l-2 border-t-2', '-right-2.5 -top-2.5 rounded-tr-2xl border-r-2 border-t-2', '-bottom-2.5 -left-2.5 rounded-bl-2xl border-b-2 border-l-2', '-bottom-2.5 -right-2.5 rounded-br-2xl border-b-2 border-r-2'].map((corner) => (
+          <span key={corner} aria-hidden="true" className={`pointer-events-none absolute size-10 ${corner}`} style={{ borderColor: style.from }} />
+        ))}
+        <div className="rounded-[1.9rem] p-[1.5px]" style={{ background: ring, animation: turning, boxShadow: `0 45px 120px -35px ${style.from}` }}>
+          <div className="relative overflow-hidden rounded-[calc(1.9rem-1.5px)] bg-[#070b18] text-center">
+            <button ref={close} type="button" onClick={onClose} aria-label="Close announcement" className="absolute right-3.5 top-3.5 z-10 rounded-full border border-white/25 bg-black/40 p-2 text-white transition-all hover:rotate-90 hover:border-white/70">
+              <X size={16} aria-hidden="true" />
+            </button>
 
-        <div className="max-h-[88vh] overflow-y-auto">
-          {/* Festive banner: colour, light rays and the occasion's symbol. */}
-          <div aria-hidden="true" className="relative h-44 overflow-hidden sm:h-48 [@media(max-height:720px)]:h-36" style={{ background: gradient }}>
-            <motion.div
-              className="absolute left-1/2 top-1/2 size-[34rem] -ml-[17rem] -mt-[17rem] opacity-25"
-              style={{ background: 'repeating-conic-gradient(#fff 0deg 7deg, transparent 7deg 20deg)', maskImage: 'radial-gradient(closest-side, #000 15%, transparent 75%)', WebkitMaskImage: 'radial-gradient(closest-side, #000 15%, transparent 75%)' }}
-              animate={reduce || lite ? undefined : { rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-            />
-            {[[10, 22], [22, 66], [80, 62], [86, 30], [33, 16], [68, 14]].map(([x, y], i) => (
-              <motion.span key={i} className="absolute text-xl text-white" style={{ left: `${x}%`, top: `${y}%` }} animate={reduce ? undefined : { y: [0, -8, 0], opacity: [0.5, 1, 0.5] }} transition={{ duration: 2.4 + (i % 3) * 0.6, delay: i * 0.25, repeat: Infinity, ease: 'easeInOut' }}>
-                {style.bits[i % style.bits.length]}
-              </motion.span>
-            ))}
-            <span className="absolute left-1/2 top-1/2 flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-white/20 shadow-[0_0_0_14px_rgba(255,255,255,0.12),0_20px_45px_-12px_rgba(0,0,0,0.5)] backdrop-blur">
-              <motion.span className="text-6xl drop-shadow-[0_8px_12px_rgba(0,0,0,0.35)]" initial={reduce ? false : { scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 12, delay: 0.2 }}>
-                {style.icon}
-              </motion.span>
-            </span>
-          </div>
+            <div className="max-h-[86vh] overflow-y-auto">
+              <div className="relative flex h-52 items-center justify-center [@media(max-height:720px)]:h-40" style={{ background: `radial-gradient(75% 90% at 50% 45%, ${style.from}66, transparent 70%), linear-gradient(180deg, ${style.to}55, #070b18)` }}>
+                <span aria-hidden="true" className="absolute inset-0"><Circuit color={style.from} /></span>
+                {[[14, 26], [86, 62], [24, 74], [74, 18]].map(([x, y], i) => (
+                  <motion.span aria-hidden="true" key={i} className="absolute text-lg text-white" style={{ left: `${x}%`, top: `${y}%` }} animate={reduce ? undefined : { y: [0, -9, 0], opacity: [0.35, 1, 0.35], scale: [0.85, 1.15, 0.85] }} transition={{ duration: 2.2 + (i % 3) * 0.5, delay: i * 0.3, repeat: Infinity, ease: 'easeInOut' }}>
+                    {style.bits[i % style.bits.length]}
+                  </motion.span>
+                ))}
 
-          <div className="relative px-6 pb-7 pt-5 sm:px-9">
-            <img src={logo} alt="SkyTech" width="642" height="264" className="mx-auto h-10 w-auto rounded-lg" />
-            {style.id !== 'general' && (
-              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.35em]" style={{ color: style.from }}>{style.name}</p>
-            )}
-            <h2 className="mt-2 text-balance text-3xl font-bold leading-tight sm:text-4xl"><Typed text={item.title} start speed={45} onDone={() => setTitleDone(true)} /></h2>
-            <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-14 rounded-full" style={{ background: gradient }} />
-            <p className="mx-auto mt-4 max-w-sm whitespace-pre-line text-base leading-7 text-ink/85"><Typed text={item.message} start={titleDone} speed={22} /></p>
+                {/* The logo, framed like a lit badge, with the occasion's symbol pinned to it. */}
+                <motion.div className="relative" initial={reduce ? false : { scale: 0.4, opacity: 0, rotateY: -90 }} animate={{ scale: 1, opacity: 1, rotateY: 0 }} transition={{ type: 'spring', stiffness: 130, damping: 14, delay: 0.15 }}>
+                  <span aria-hidden="true" className="node-pulse absolute -inset-3 rounded-[1.6rem] border" style={{ borderColor: `${style.from}99` }} />
+                  <div className="relative rounded-[1.35rem] p-[2px]" style={{ background: ring, animation: turning, boxShadow: `0 0 55px -6px ${style.from}, 0 18px 40px -14px #000` }}>
+                    <span className="relative block overflow-hidden rounded-[calc(1.35rem-2px)] bg-[#0a0f1f] px-3 py-2">
+                      <img src={logo} alt="SkyTech" width="642" height="264" className="h-20 w-auto [@media(max-height:720px)]:h-16" />
+                      {!reduce && <motion.span aria-hidden="true" className="absolute inset-y-0 w-10 -skew-x-12 bg-linear-to-r from-transparent via-white/25 to-transparent" initial={{ left: '-30%' }} animate={{ left: '130%' }} transition={{ duration: 0.9, delay: 0.9, repeat: Infinity, repeatDelay: 2.8 }} />}
+                    </span>
+                  </div>
+                  <span aria-hidden="true" className="absolute -bottom-5 -right-5 flex size-12 items-center justify-center rounded-full border-2 border-[#070b18] text-2xl" style={{ background: gradient, boxShadow: `0 8px 22px -6px ${style.from}` }}>{style.icon}</span>
+                </motion.div>
+              </div>
 
-            <div className="mt-6 flex flex-col gap-2.5">
-              {item.buttonUrl && (
-                <a href={item.buttonUrl} {...(item.buttonUrl.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })} onClick={onClose} className="btn-shine inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5" style={{ background: gradient, boxShadow: `0 16px 34px -14px ${style.from}`, textShadow: '0 1px 3px rgba(0,0,0,0.35)' }}>
-                  {item.buttonLabel || 'Know more'} <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-              <button type="button" onClick={onClose} className="rounded-full px-7 py-2.5 text-sm font-semibold text-muted transition-colors hover:text-ink">Continue to website</button>
+              <div className="relative px-6 pb-6 pt-4 sm:px-9">
+                <p className="flex items-center justify-center gap-3 text-[11px] font-bold uppercase tracking-[0.35em]" style={{ color: style.from }}>
+                  <span aria-hidden="true" className="h-px w-10" style={{ background: `linear-gradient(90deg, transparent, ${style.from})` }} />
+                  {style.id === 'general' ? 'SkyTech news' : style.name}
+                  <span aria-hidden="true" className="h-px w-10" style={{ background: `linear-gradient(90deg, ${style.from}, transparent)` }} />
+                </p>
+                <h2 className="mt-3 text-balance bg-clip-text pb-1 text-3xl font-extrabold leading-tight text-transparent sm:text-[2.5rem]" style={{ backgroundImage: `linear-gradient(175deg, #ffffff 45%, ${style.from})` }}><Typed text={item.title} start speed={45} onDone={() => setTitleDone(true)} /></h2>
+                <p className="mx-auto mt-2 max-w-sm whitespace-pre-line text-base leading-7 text-ink/85"><Typed text={item.message} start={titleDone} speed={22} /></p>
+
+                <div className="mt-5 flex flex-col gap-2">
+                  {item.buttonUrl && (
+                    <a href={item.buttonUrl} {...(item.buttonUrl.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })} onClick={onClose} className="btn-shine inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 px-7 py-3.5 text-sm font-bold uppercase tracking-[0.14em] text-white transition-transform hover:-translate-y-0.5" style={{ background: gradient, boxShadow: `0 18px 36px -14px ${style.from}, inset 0 1px 0 #ffffff66`, textShadow: '0 1px 3px rgba(0,0,0,0.4)' }}>
+                      {item.buttonLabel || 'Know more'} <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
+                  <button type="button" onClick={onClose} className="rounded-2xl px-7 py-2.5 text-sm font-semibold text-muted transition-colors hover:bg-white/5 hover:text-ink">Continue to website</button>
+                </div>
+
+                <p className="mt-3 border-t border-white/10 pt-3 text-xs text-muted">With warm wishes, <span className="font-semibold text-ink">Team SkyTech</span></p>
+              </div>
             </div>
-
-            <p className="mt-3 border-t border-white/10 pt-4 text-xs text-muted">With warm wishes, <span className="font-semibold text-ink">Team SkyTech</span></p>
           </div>
         </div>
       </motion.div>

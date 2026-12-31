@@ -50,49 +50,78 @@ export default function CustomCursor() {
       ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
     };
 
-    const hexagon = (x, y, r, turn) => {
+    // The signature cursor: a light trail and precision reticle around a sleek arrow, with a glass name plate
+    // (microchip badge, name, the admin's own line). It locks on to whatever can be clicked.
+    const lockBox = { x: 0, y: 0, w: 0, h: 0, on: 0 };
+    let wake3d = [];
+    const rounded = (x, y, w, h, r) => {
       ctx.beginPath();
-      for (let i = 0; i < 6; i += 1) {
-        const a = turn + (i * Math.PI) / 3;
-        ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r);
-      }
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     };
-
-    const spark = (x, y, speed, size) => {
-      const way = Math.random() * Math.PI * 2;
-      sparks.push({ x, y, vx: Math.cos(way) * speed, vy: Math.sin(way) * speed, size, life: 1, bit: Math.random() < 0.5 ? '0' : '1' });
+    // A ring of light that runs around whatever it strokes (plain colour where conic gradients are missing).
+    const sheen = (x, y, turn) => {
+      if (!ctx.createConicGradient) return color;
+      const g = ctx.createConicGradient(turn, x, y);
+      [[0, color], [0.18, '#ffffff'], [0.34, color], [0.55, '#3b82f6'], [0.7, 'rgba(59,130,246,0.15)'], [0.88, 'rgba(59,130,246,0.15)'], [1, color]].forEach(([at, c]) => g.addColorStop(at, c));
+      return g;
     };
 
-    // The signature cursor: a compact HUD tag (core, name, live telemetry) that follows a crosshair arrow,
-    // locks on to whatever can be clicked and drops a little code rain.
-    const lockBox = { x: 0, y: 0, w: 0, h: 0, on: 0 };
     const signature = (now) => {
       const clock = calm ? 0 : now;
-      const mono = (size, weight = 700) => `${weight} ${size}px Consolas, Menlo, monospace`;
       const green = '#4ade80';
-      sparks = sparks.filter((s) => s.life > 0);
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      ctx.shadowBlur = 8;
-      sparks.forEach((s) => {
-        if (s.ring) {
-          s.life -= 0.04;
-          ctx.globalAlpha = Math.max(0, s.life);
+      ctx.shadowBlur = 0;
+      ctx.lineCap = 'round';
+
+      // Light trail behind the pointer.
+      if (!calm) {
+        wake3d.unshift({ x: pointer.x, y: pointer.y });
+        wake3d.length = Math.min(wake3d.length, 14);
+        for (let i = 1; i < wake3d.length; i += 1) {
+          wake3d[i].x += (wake3d[i - 1].x - wake3d[i].x) * 0.45;
+          wake3d[i].y += (wake3d[i - 1].y - wake3d[i].y) * 0.45;
+          const left = 1 - i / wake3d.length;
+          ctx.globalAlpha = left * 0.6;
           ctx.strokeStyle = color;
-          ctx.lineWidth = 1.5;
-          hexagon(s.x, s.y, (1 - s.life) * 34 + 6, 0);
+          ctx.lineWidth = 0.5 + left * 3;
+          ctx.beginPath();
+          ctx.moveTo(wake3d[i - 1].x, wake3d[i - 1].y);
+          ctx.lineTo(wake3d[i].x, wake3d[i].y);
           ctx.stroke();
-          return;
         }
-        Object.assign(s, { x: s.x + s.vx, y: s.y + s.vy, life: s.life - (s.text ? 0.016 : 0.025) });
-        ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 1.4));
-        ctx.font = mono(s.text ? 10 : 8 + s.size * 2);
-        ctx.fillStyle = s.text ? green : color;
-        ctx.fillText(s.text ?? s.bit, s.x, s.y);
+      }
+
+      // Click: a shock ring with circuit traces shooting out of it.
+      sparks = sparks.filter((k) => k.life > 0);
+      sparks.forEach((k) => {
+        k.life -= 0.035;
+        const out = 1 - k.life;
+        ctx.globalAlpha = Math.max(0, k.life);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        circle(k.x, k.y, 8 + out * 30);
+        ctx.stroke();
+        for (let i = 0; i < 6; i += 1) {
+          const a = (i * Math.PI) / 3 + Math.PI / 6;
+          const near = 10 + out * 22;
+          const far = near + 9;
+          const ex = k.x + Math.cos(a) * far;
+          const ey = k.y + Math.sin(a) * far;
+          ctx.beginPath();
+          ctx.moveTo(k.x + Math.cos(a) * near, k.y + Math.sin(a) * near);
+          ctx.lineTo(ex, ey);
+          ctx.lineTo(ex + (Math.cos(a) > 0 ? 6 : -6), ey);
+          ctx.stroke();
+          circle(ex + (Math.cos(a) > 0 ? 6 : -6), ey, 1.6);
+          ctx.fill();
+        }
       });
       ctx.globalAlpha = 1;
-      ctx.textAlign = 'left';
 
       // Target lock: four corner brackets close in around the button or link under the mouse.
       const rect = pointer.target?.isConnected ? pointer.target.getBoundingClientRect() : null;
@@ -106,11 +135,12 @@ export default function CustomCursor() {
       lockBox.on += ((lockable ? 1 : 0) - lockBox.on) * (calm ? 1 : 0.22);
       if (lockBox.on > 0.05) {
         const { x, y, w, h } = lockBox;
-        const arm = Math.min(10, h / 3);
+        const arm = Math.min(12, h / 3);
         ctx.globalAlpha = lockBox.on;
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 2;
         ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
         [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]].forEach(([cx, cy, dx, dy]) => {
           ctx.beginPath();
           ctx.moveTo(cx + dx * arm, cy);
@@ -118,158 +148,150 @@ export default function CustomCursor() {
           ctx.lineTo(cx, cy + dy * arm);
           ctx.stroke();
         });
+        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
       }
       if (pointer.text) return;
 
-      const letters = [...cursorName.toUpperCase()];
-      const state = pointer.down ? 'EXEC' : pointer.hover ? 'LINK' : 'READY';
-      const coords = `${String(Math.round(pointer.x)).padStart(4, '0')}:${String(Math.round(pointer.y)).padStart(4, '0')}`;
-      ctx.font = mono(9.5);
-      const nameWidth = ctx.measureText(`${[...cursorName.toUpperCase()].slice(1).join('')}_`).width;
-      ctx.font = mono(7, 400);
-      const width = Math.ceil(Math.max(nameWidth + 16, ctx.measureText(cursorTag || 'READY 0000:0000').width)) + 30;
-      const height = 24;
-      const x = follow.x + 15 + width <= window.innerWidth ? follow.x + 15 : follow.x - width - 7;
-      const y = follow.y + 21 + height <= window.innerHeight ? follow.y + 21 : follow.y - height - 8;
-      // A panel with two cut corners.
-      const panel = () => {
-        const cut = 6;
-        ctx.beginPath();
-        [[x + cut, y], [x + width, y], [x + width, y + height - cut], [x + width - cut, y + height], [x, y + height], [x, y + cut]]
-          .forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-        ctx.closePath();
-      };
-
-      // Data link from the arrow to the panel, with a packet running along it.
-      const linkX = x > pointer.x ? x + 4 : x + width - 4;
-      const linkY = y > pointer.y ? y : y + height;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.45;
-      ctx.beginPath();
-      ctx.moveTo(pointer.x + 6, pointer.y + 12);
-      ctx.lineTo(linkX, linkY);
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      const run = (clock % 900) / 900;
-      ctx.fillStyle = green;
-      circle(pointer.x + 6 + (linkX - pointer.x - 6) * run, pointer.y + 12 + (linkY - pointer.y - 12) * run, 1.6);
-      ctx.fill();
-
-      ctx.save();
-      panel();
-      ctx.fillStyle = 'rgba(2, 6, 18, 0.85)';
+      // Reticle: two arcs turning against each other, with four compass dots.
+      const r = (pointer.hover ? 21 : 15) * (pointer.down ? 0.75 : 1);
       ctx.shadowColor = color;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.6;
+      [0, Math.PI].forEach((start) => {
+        ctx.beginPath();
+        ctx.arc(follow.x, follow.y, r, start + clock / 520, start + clock / 520 + Math.PI * 0.55);
+        ctx.stroke();
+      });
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.5;
+      ctx.setLineDash([2, 5]);
+      ctx.lineDashOffset = clock / 60;
+      circle(follow.x, follow.y, r + 5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = pointer.hover ? 0.16 : 0;
+      ctx.fillStyle = color;
+      circle(follow.x, follow.y, r);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 4; i += 1) {
+        const a = -clock / 900 + (i * Math.PI) / 2;
+        ctx.fillStyle = i === 0 ? green : '#ffffff';
+        circle(follow.x + Math.cos(a) * (r + 5), follow.y + Math.sin(a) * (r + 5), 1.4);
+        ctx.fill();
+      }
+
+      // Name plate.
+      const letters = [...cursorName.toUpperCase()];
+      const rest = letters.slice(1);
+      const state = pointer.down ? 'RUN' : pointer.hover ? 'SELECT' : 'ONLINE';
+      const second = cursorTag || `${state}  ${Math.round(pointer.x)} : ${Math.round(pointer.y)}`;
+      const nameFont = '800 12.5px "Segoe UI", system-ui, sans-serif';
+      const lineFont = '600 8px Consolas, Menlo, monospace';
+      const gap = 1.6;
+      ctx.font = nameFont;
+      const nameWidth = rest.reduce((sum, c) => sum + ctx.measureText(c).width + gap, 0);
+      ctx.font = lineFont;
+      const width = Math.ceil(Math.max(nameWidth, ctx.measureText(second).width)) + 52;
+      const height = 34;
+      const x = follow.x + 20 + width <= window.innerWidth ? follow.x + 20 : follow.x - width - 14;
+      const y = follow.y + 22 + height <= window.innerHeight ? follow.y + 22 : follow.y - height - 16;
+
+      const glass = ctx.createLinearGradient(x, y, x + width, y + height);
+      glass.addColorStop(0, 'rgba(10, 18, 40, 0.95)');
+      glass.addColorStop(1, 'rgba(2, 6, 18, 0.92)');
+      ctx.save();
+      rounded(x, y, width, height, 10);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = glass;
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.clip();
-      // Scan line sweeping down the panel.
-      ctx.globalAlpha = 0.16;
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y + ((clock % 1600) / 1600) * height, width, 3);
-      // Loading bar along the bottom.
-      ctx.globalAlpha = 0.95;
-      ctx.fillRect(x, y + height - 1.5, width * (pointer.hover ? 1 : (clock % 2200) / 2200), 1.5);
+      // A glint of light passing over the glass.
+      const glintAt = x - 40 + ((clock % 2800) / 2800) * (width + 80);
+      const glint = ctx.createLinearGradient(glintAt - 18, 0, glintAt + 18, 0);
+      glint.addColorStop(0, 'rgba(255,255,255,0)');
+      glint.addColorStop(0.5, 'rgba(255,255,255,0.14)');
+      glint.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glint;
+      ctx.fillRect(x, y, width, height);
       ctx.restore();
-
-      // Core: a spinning hexagon around the first letter.
-      const coreX = x + 12;
-      const nameY = y + 8;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1.3;
-      hexagon(coreX, nameY + 0.5, 8, clock / 900);
+      rounded(x + 0.5, y + 0.5, width - 1, height - 1, 10);
+      ctx.strokeStyle = sheen(x + width / 2, y + height / 2, clock / 420);
+      ctx.lineWidth = 1.4;
       ctx.stroke();
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = color;
-      hexagon(coreX, nameY + 0.5, 5.6 + Math.sin(clock / 240) * 0.7, -clock / 600);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.textAlign = 'center';
-      ctx.font = mono(10);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(letters[0] ?? '>', coreX, nameY + 0.5);
-      ctx.textAlign = 'left';
 
-      // The name is "decrypted": random symbols settle into letters from left to right.
-      const solved = calm ? letters.length : Math.floor((clock % 6000) / 90);
-      const noise = '01<>{}[]/#$%&*+=';
-      ctx.font = mono(9.5);
-      let left = x + 22; // right after the core, so the two read as one word
-      letters.slice(1).forEach((letter, i) => {
-        const done = i < solved || letter === ' ';
-        ctx.fillStyle = done ? '#ffffff' : green;
-        ctx.fillText(done ? letter : noise[Math.floor(clock / 60 + i * 7) % noise.length], left, y + 8);
-        left += ctx.measureText(letter).width;
-      });
-      if (Math.floor(clock / 450) % 2 === 0) {
-        ctx.fillStyle = color;
-        ctx.fillRect(left + 1, y + 11.5, 4, 1.2);
-      }
-
-      // Second line: the admin's own text, or the live state and position when that is left empty.
-      ctx.font = mono(7, 400);
-      if (cursorTag) {
-        ctx.fillStyle = pointer.hover ? color : green;
-        ctx.fillText(cursorTag, x + 24, y + 17.5);
-      } else {
-        ctx.fillStyle = state === 'READY' ? green : color;
-        ctx.fillText(state, x + 24, y + 17.5);
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.95)';
-        ctx.fillText(coords, x + 24 + ctx.measureText(`${state} `).width, y + 17.5);
-      }
-
-      // Live signal bars, like a connected device.
-      for (let i = 0; i < 4; i += 1) {
-        const level = 2 + ((Math.sin(clock / 170 + i * 1.7) + 1) / 2) * 5;
-        ctx.fillStyle = i === 3 ? color : green;
-        ctx.fillRect(x + width - 17 + i * 3, y + 11 - level, 2, level);
-      }
-
+      // Microchip badge holding the first letter, pins and all.
+      const chip = { x: x + 9, y: y + 7, s: 20 };
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.45;
-      panel();
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.setLineDash([26, 60]);
-      ctx.lineDashOffset = -clock / 11;
-      ctx.lineWidth = 1.5;
-      panel();
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Crosshair ticks, rotating ring and the arrow, on top.
-      const cx = pointer.x + 3;
-      const cy = pointer.y + 6;
-      const r = pointer.hover ? 12 : 9.5;
-      ctx.lineWidth = 1.3;
-      ctx.globalAlpha = 0.65;
-      ctx.setLineDash([5, 6]);
-      ctx.lineDashOffset = clock / 40;
-      circle(cx, cy, r);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      [[0, -1], [-1, 0], [1, 0]].forEach(([dx, dy]) => {
-        ctx.beginPath();
-        ctx.moveTo(cx + dx * (r + 1), cy + dy * (r + 1));
-        ctx.lineTo(cx + dx * (r + 5), cy + dy * (r + 5));
-        ctx.stroke();
+      ctx.globalAlpha = 0.85;
+      [5, 10, 15].forEach((o) => {
+        [[chip.x + o, chip.y, 0, -3], [chip.x + o, chip.y + chip.s, 0, 3], [chip.x, chip.y + o, -3, 0], [chip.x + chip.s, chip.y + o, 3, 0]].forEach(([px, py, dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + dx, py + dy);
+          ctx.stroke();
+        });
       });
       ctx.globalAlpha = 1;
+      const core = ctx.createLinearGradient(chip.x, chip.y, chip.x + chip.s, chip.y + chip.s);
+      core.addColorStop(0, color);
+      core.addColorStop(1, '#2563eb');
+      rounded(chip.x, chip.y, chip.s, chip.s, 5);
+      ctx.fillStyle = core;
+      ctx.fill();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      ctx.font = nameFont;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(letters[0] ?? '>', chip.x + chip.s / 2, chip.y + chip.s / 2 + 0.5);
+      ctx.textAlign = 'left';
+
+      // The rest of the name, with a band of colour flowing through the letters.
+      const flow = ctx.createLinearGradient(x + 34, 0, x + 34 + nameWidth, 0);
+      const peak = (clock % 2400) / 2400;
+      flow.addColorStop(0, '#ffffff');
+      flow.addColorStop(Math.max(0.01, Math.min(0.99, peak)), color);
+      flow.addColorStop(1, '#ffffff');
+      ctx.fillStyle = flow;
+      let at = x + 35;
+      rest.forEach((c) => {
+        ctx.fillText(c, at, y + 12.5);
+        at += ctx.measureText(c).width + gap;
+      });
+      ctx.font = lineFont;
+      ctx.fillStyle = pointer.hover ? color : green;
+      ctx.fillText(second, x + 35, y + 25);
+      ctx.fillStyle = green;
+      ctx.globalAlpha = 0.55 + Math.sin(clock / 260) * 0.45;
+      circle(x + width - 9, y + 9, 2.2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // The arrow, on top of everything.
       ctx.save();
       ctx.translate(pointer.x, pointer.y);
-      const scale = (pointer.down ? 0.85 : pointer.hover ? 1.15 : 1) * 0.74;
+      const scale = (pointer.down ? 0.85 : pointer.hover ? 1.12 : 1) * 0.92;
       ctx.scale(scale, scale);
       ctx.beginPath();
-      [[0, 0], [0, 19], [5, 14.5], [9, 22], [12.5, 20], [8.8, 13], [15, 12.5]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+      [[0, 0], [0, 20], [5.2, 15], [15, 14]].forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
       ctx.closePath();
+      const metal = ctx.createLinearGradient(0, 0, 10, 18);
+      metal.addColorStop(0, '#ffffff');
+      metal.addColorStop(0.45, color);
+      metal.addColorStop(1, '#1d4ed8');
       ctx.shadowColor = color;
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = color;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = metal;
       ctx.fill();
       ctx.shadowBlur = 0;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 1.3;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
       ctx.restore();
@@ -361,7 +383,6 @@ export default function CustomCursor() {
       if (e.pointerType === 'touch') return;
       if (!pointer.seen) Object.assign(follow, { x: e.clientX, y: e.clientY, size: 1 });
       Object.assign(pointer, { x: e.clientX, y: e.clientY, seen: true });
-      if (style === 'name' && !calm && sparks.length < 14 && Math.random() < 0.2) sparks.push({ x: e.clientX - 8 + Math.random() * 16, y: e.clientY + 4, vx: 0, vy: 0.8 + Math.random(), size: 0.6, life: 0.55, bit: '01{}<>;/='[Math.floor(Math.random() * 9)] });
       pointer.target = e.target.closest?.(CLICKABLE) ?? null;
       pointer.hover = Boolean(pointer.target);
       pointer.text = Boolean(e.target.closest?.(TEXT_FIELD));
@@ -375,9 +396,7 @@ export default function CustomCursor() {
     };
     const hold = press(true);
     const onDown = (e) => {
-      if (style === 'name' && !calm && e.pointerType !== 'touch') for (let i = 0; i < 8; i += 1) spark(e.clientX, e.clientY, 1 + Math.random() * 1.8, 1.4);
-      if (style === 'name' && !calm && e.pointerType !== 'touch') sparks.push({ x: e.clientX, y: e.clientY - 18, vx: 0, vy: -0.9, size: 0, life: 1, text: '✓ ok' });
-      if (style === 'name' && !calm && e.pointerType !== 'touch') sparks.push({ ring: true, x: e.clientX, y: e.clientY, life: 1 });
+      if (style === 'name' && !calm && e.pointerType !== 'touch') sparks.push({ x: e.clientX, y: e.clientY, life: 1 });
       hold();
     };
     const onUp = press(false);
@@ -385,6 +404,7 @@ export default function CustomCursor() {
       if (e.relatedTarget && e.relatedTarget.tagName !== 'IFRAME') return;
       pointer.seen = false;
       trail = [];
+      wake3d = [];
       wake();
     };
 

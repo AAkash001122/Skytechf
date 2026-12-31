@@ -486,3 +486,43 @@ main .card-bright {
   background-position: 16px 0, 0 16px, calc(100% - 16px) 100%, 100% calc(100% - 16px);
   background-size: 28px 1px, 1px 28px, 28px 1px, 1px 28px;
 }
+
+/* Tech light: a glow that follows the mouse across cards (position set by TechFx). */
+@media (hover: hover) {
+  main .card-bright:hover, .admin-main .admin-card:hover {
+    background-image:
+      linear-gradient(var(--tick) 0 0), linear-gradient(var(--tick) 0 0),
+      linear-gradient(var(--tick) 0 0), linear-gradient(var(--tick) 0 0),
+      radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-primary) 15%, transparent), transparent 70%);
+    background-repeat: no-repeat;
+    background-position: 16px 0, 0 16px, calc(100% - 16px) 100%, 100% calc(100% - 16px), 0 0;
+    background-size: 28px 1px, 1px 28px, 28px 1px, 1px 28px, 100% 100%;
+  }
+  .tech-card { position: relative; }
+  .tech-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--color-primary), transparent 70%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .tech-card:hover::after { opacity: 1; }
+}
+/* Admin page titles carry a small processor mark. */
+.admin-main h1::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.45em;
+  border: 2px solid var(--color-primary);
+  border-radius: 0.14em;
+  background: radial-gradient(circle, var(--color-success) 28%, transparent 34%);
+  box-shadow: 0 0 14px -2px var(--color-primary);
+}
+.admin-main h1.flex::before { margin-right: 0; flex: none; }

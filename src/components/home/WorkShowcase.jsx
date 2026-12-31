@@ -15,7 +15,7 @@ export default function WorkShowcase() {
       <div className="mt-12 grid justify-center gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((p, i) => (
           <Reveal key={p.slug} delay={(i % 3) * 0.08} className="h-full">
-            <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/70 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_24px_60px_-30px_var(--color-primary)]">
+            <article className="tech-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/70 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_24px_60px_-30px_var(--color-primary)]">
               <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} (new tab)`} className="relative block overflow-hidden">
                 <img src={p.image} alt={`${p.name} website`} loading="lazy" width="800" height="500" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
                 <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 font-mono text-[11px] text-white backdrop-blur">

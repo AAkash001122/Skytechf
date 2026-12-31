@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import CustomCursor from './components/CustomCursor';
+import TechFx from './components/TechFx';
 import { PaletteProvider } from './theme/PaletteContext';
 import { AuthProvider, useAuth } from './admin/AuthContext';
 import { NotificationsProvider } from './admin/NotificationsContext';
@@ -42,6 +43,7 @@ export default function App() {
   return (
     <PaletteProvider>
     <CustomCursor />
+    <TechFx />
     <AuthProvider>
     <NotificationsGate>
     <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>

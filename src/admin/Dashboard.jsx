@@ -6,6 +6,7 @@ import { ArrowRight, CalendarClock, Inbox, MailCheck, MailWarning, Music, Shield
 import { api } from './api';
 import { useNotifications } from './NotificationsContext';
 import { SignatureBadge } from './SystemBadges';
+import SystemMonitor from './SystemMonitor';
 import { BarChart, Donut, Sparkline } from './Charts';
 import { cardClass, Skeleton, timeAgo } from './ui';
 
@@ -42,7 +43,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <section aria-label="Welcome" className="theme-dark admin-hero relative overflow-hidden rounded-3xl border border-blue-400/25 bg-linear-to-br from-[#0C1C45] via-[#08132E] to-[#060F20] p-6 shadow-[0_24px_70px_-34px_rgba(37,99,235,0.7)] sm:p-8">
+      <section aria-label="Welcome" className="theme-dark admin-hero relative overflow-hidden ring-1 ring-primary/20 rounded-3xl border border-blue-400/25 bg-linear-to-br from-[#0C1C45] via-[#08132E] to-[#060F20] p-6 shadow-[0_24px_70px_-34px_rgba(37,99,235,0.7)] sm:p-8">
         <div aria-hidden="true" className="grid-fade pointer-events-none absolute inset-0 opacity-25" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(37,99,235,.35), transparent)' }} />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(52,211,153,.12), transparent)' }} />
@@ -70,6 +71,7 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+      <SystemMonitor />
       {error && <p role="alert" className="mt-6 rounded-xl border border-line bg-surface p-4 text-sm">{error}</p>}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

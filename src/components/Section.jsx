@@ -1,4 +1,5 @@
 import Reveal from './Reveal';
+import CircuitDivider from './CircuitDivider';
 import SectionBackdrop from './SectionBackdrop';
 
 export function Container({ className = '', children }) {
@@ -26,7 +27,7 @@ export default function Section({ id, className = '', bg, children }) {
   return (
     <section id={id} className={`py-20 sm:py-28 ${bg ? 'relative isolate overflow-hidden' : ''} ${className}`}>
       {bg && <SectionBackdrop variant={bg} />}
-      {bg && <span aria-hidden="true" className="section-rule" />}
+      {bg && <CircuitDivider />}
       <Container className={bg ? 'relative' : ''}>{children}</Container>
     </section>
   );
