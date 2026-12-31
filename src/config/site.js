@@ -27,7 +27,7 @@ export const site = {
     { label: 'Home', to: '/' },
     { label: 'About', to: '/about' },
     { label: 'Services', to: '/services' },
-    { label: 'Our Work', to: '/portfolio' },
+    { label: 'Experience', to: '/portfolio' },
     { label: 'Career', to: '/career' },
     { label: 'Contact', to: '/contact' },
   ],
@@ -128,7 +128,7 @@ export const site = {
   careers: {
     intro: 'We are a small team that cares about craft. If you like owning your work and shipping real products, we would like to hear from you.',
     values: [
-      { icon: 'Blocks', title: 'Real products', text: 'Work on live products for real clients, not demo projects.' },
+      { icon: 'Blocks', title: 'Real products', text: 'Work on real products, not demo projects.' },
       { icon: 'Zap', title: 'Room to grow', text: 'Learn by building, with honest feedback and room to take on more.' },
       { icon: 'MessagesSquare', title: 'Small team, direct talk', text: 'No layers or politics. Your ideas are heard and used.' },
       { icon: 'ShieldCheck', title: 'Quality first', text: 'We write clean code and review each other work.' },

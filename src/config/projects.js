@@ -1,9 +1,14 @@
 // Portfolio data. Images live in /public/projects.
 // Leave `image`, `tech` or `liveUrl` empty and that part is simply not shown.
 
+// These are the founder's own experience (solo, team or job work), not SkyTech company projects.
+// Set `workedAs` on each one to 'solo', 'team' or 'job'; left empty it shows as "Founder's experience".
+export const workedAs = { solo: 'Built solo', team: 'Built in a team', job: 'Worked on during a job' };
+
 export const projects = [
   {
     slug: 'cinecms',
+    workedAs: '',
     name: 'CineCMS',
     category: 'Music distribution platform',
     liveUrl: 'https://cinecms.in',
@@ -19,6 +24,7 @@ export const projects = [
   },
   {
     slug: 'movement-creations',
+    workedAs: '',
     name: 'Movement Creations',
     category: 'Media distribution website',
     liveUrl: 'https://movementcreations.in',
@@ -33,6 +39,7 @@ export const projects = [
   },
   {
     slug: 'tuneraaga',
+    workedAs: '',
     name: 'TuneRaaga',
     category: 'Music streaming platform',
     liveUrl: 'https://www.tuneraaga.com',
@@ -47,6 +54,7 @@ export const projects = [
   },
   {
     slug: 'activyoddha',
+    workedAs: '',
     name: 'ActivYoddha',
     category: 'Online store',
     liveUrl: 'https://activyoddha.com',
@@ -57,6 +65,7 @@ export const projects = [
   },
   {
     slug: 'ansuya-surgicals',
+    workedAs: '',
     name: 'Ansuya Surgicals',
     category: 'Company website',
     liveUrl: 'https://ansuyasurgicals.com',
@@ -67,6 +76,7 @@ export const projects = [
   },
   {
     slug: 'prevego',
+    workedAs: '',
     name: 'Prevego',
     category: 'Healthcare website',
     liveUrl: 'https://prevego.in',
@@ -77,6 +87,7 @@ export const projects = [
   },
   {
     slug: 'mannequin-care',
+    workedAs: '',
     name: 'Mannequin Care',
     category: 'Online store',
     liveUrl: 'https://mannequincare.in',

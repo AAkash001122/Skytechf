@@ -14,7 +14,7 @@ import { btnDanger, btnGhost, cardClass, ConfirmDialog, fmtDate, Modal, Skeleton
 const REFRESH_MS = 10000;
 const RANGES = [{ days: 1, label: 'Today' }, { days: 7, label: '7 days' }, { days: 14, label: '14 days' }, { days: 30, label: '30 days' }];
 const FILTERS = [{ id: 'all', label: 'All' }, { id: 'online', label: 'Online' }, { id: 'clicked', label: 'Clicked something' }];
-const NAMES = { '/': 'Home', '/about': 'About', '/services': 'Services', '/portfolio': 'Our Work', '/career': 'Career', '/contact': 'Contact' };
+const NAMES = { '/': 'Home', '/about': 'About', '/services': 'Services', '/portfolio': 'Experience', '/career': 'Career', '/contact': 'Contact' };
 const deviceIcon = { Mobile: Smartphone, Tablet, Desktop: Monitor };
 
 const pageName = (path) => NAMES[path] ?? path;

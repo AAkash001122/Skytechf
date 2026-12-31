@@ -1,19 +1,17 @@
-import { ArrowUpRight } from 'lucide-react';
-import { projects } from '../../config/projects';
+import TechIcon from '../TechIcon';
 import { site } from '../../config/site';
 import { Container } from '../Section';
 
-const live = projects.filter((p) => p.liveUrl);
-const domain = (url) => new URL(url).hostname.replace(/^www\./, '');
+const tech = site.techGroups.flatMap((g) => g.items);
 
 // Every number here is counted from the site's own content.
 const stats = [
-  { value: live.length, label: 'websites live today' },
   { value: site.services.length, label: 'services we offer' },
   { value: site.process.length, label: 'steps from idea to launch' },
+  { value: tech.length, label: 'technologies we use' },
 ];
 
-/** Facts strip and a running ticker of the live websites, along the bottom of the hero. */
+/** Facts strip and a running ticker of our technologies, along the bottom of the hero. */
 export default function HeroTelemetry() {
   return (
     <div className="relative border-y border-line bg-bg/60 backdrop-blur">
@@ -30,13 +28,12 @@ export default function HeroTelemetry() {
           <div className="marquee flex w-max">
             {[0, 1].map((copy) => (
               <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex">
-                {live.map((p) => (
-                  <li key={p.slug} className="pr-3">
-                    <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" tabIndex={copy ? -1 : undefined} className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface/70 px-4 py-2 text-xs font-medium transition-colors hover:border-accent hover:text-primary">
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
-                      {domain(p.liveUrl)}
-                      <ArrowUpRight size={12} aria-hidden="true" className="opacity-60" />
-                    </a>
+                {tech.map((t) => (
+                  <li key={t.slug} className="pr-3">
+                    <span className="flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface/70 px-4 py-2 text-xs font-medium">
+                      <span className="text-primary"><TechIcon slug={t.slug} size={14} /></span>
+                      {t.name}
+                    </span>
                   </li>
                 ))}
               </ul>

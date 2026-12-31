@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   Navigate,
@@ -35,12 +35,15 @@ import { platforms } from "../config/workLinks";
 import Logo from "../components/Logo";
 import AlertCenter from "./AlertCenter";
 import PathBar from "./PathBar";
+import CommandPalette from "./CommandPalette";
 import useIdleLogout from "./useIdleLogout";
 import { SignatureBadge, SystemClock } from "./SystemBadges";
 import { BrandGlyph } from "./BrandIcon";
 import { CircuitBackdrop } from "../components/welcome/WelcomeIntro";
 import BinaryRain from "../components/welcome/BinaryRain";
 import { CloudDiagram } from "../components/SectionBackdrop";
+
+const allPages = () => navGroups.flatMap((g) => g.items);
 
 /** Static navy backdrop with a faint grid, blue glow and slow circuit pulses. No blur filters, so nothing flashes on navigation. */
 function AdminBackdrop() {
@@ -407,6 +410,7 @@ function Shell() {
           <SystemClock />
           {pathname !== "/admin/dashboard" && <SignatureBadge className="hidden md:inline-flex" />}
           <div className="flex shrink-0 items-center gap-3">
+            <CommandPalette pages={allPages()} />
             <AlertCenter />
             <span className="hidden max-w-[14rem] truncate text-sm text-muted 2xl:inline">
               {admin.email}

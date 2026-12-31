@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import Reveal from './Reveal';
 import Button from './Button';
+import { workedAs } from '../config/projects';
 
 function Visual({ project }) {
   if (project.image) {
@@ -35,13 +36,14 @@ export default function ProjectCase({ project, index }) {
         <div className={flip ? 'lg:order-2' : ''}><Visual project={project} /></div>
         <div className="space-y-5">
           <div>
+            <p className="mb-2 w-fit rounded-full border border-success/40 bg-success/10 px-3 py-1 text-xs font-semibold text-success">{workedAs[project.workedAs] ?? 'Founder’s experience'}</p>
             <p className="text-sm text-muted">{project.category}</p>
             <h3 className="mt-1 text-3xl font-bold">{project.name}</h3>
             <p className="mt-2 text-muted">{project.summary}</p>
           </div>
           {project.features?.length > 0 && (
             <div>
-              <h4 className="text-sm font-semibold uppercase tracking-widest text-accent-text">Features</h4>
+              <h4 className="text-sm font-semibold uppercase tracking-widest text-accent-text">Product features</h4>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
                 {project.features.map((f) => <li key={f}>{f}</li>)}
               </ul>
@@ -58,8 +60,8 @@ export default function ProjectCase({ project, index }) {
             </div>
           )}
           {project.liveUrl && (
-            <Button href={project.liveUrl} variant="secondary" aria-label={`Visit live site: ${project.name} (opens in a new tab)`}>
-              Visit live site <ArrowUpRight size={16} aria-hidden="true" />
+            <Button href={project.liveUrl} variant="secondary" aria-label={`Open website: ${project.name} (opens in a new tab)`}>
+              Open website <ArrowUpRight size={16} aria-hidden="true" />
             </Button>
           )}
         </div>

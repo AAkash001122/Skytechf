@@ -8,7 +8,7 @@ const STEPS = [
   ['visits', 'Visited the website'],
   ['explored', 'Explored it (2+ pages or half a page)'],
   ['stayed', 'Stayed 30 seconds or more'],
-  ['sawWork', 'Opened Services or Our Work'],
+  ['sawWork', 'Opened Services or Experience'],
   ['sawContact', 'Went to contact'],
   ['reached', 'Contacted you (WhatsApp, call, email, form)'],
 ];

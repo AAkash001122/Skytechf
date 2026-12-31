@@ -44,7 +44,7 @@ function Column({ title, children, className = "" }) {
 const company = [
   { label: "Home", to: "/" },
   { label: "About", to: "/about" },
-  { label: "Our Work", to: "/portfolio" },
+  { label: "Experience", to: "/portfolio" },
   { label: "Career", to: "/career" },
   { label: "Contact", to: "/contact" },
 ];
@@ -191,9 +191,9 @@ export default function Footer() {
           </div>
         </motion.div>
 
-        <nav aria-label="Websites we have built" className="mt-10 border-t border-line pt-6">
+        <nav aria-label="Founder’s experience" className="mt-10 border-t border-line pt-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-ink">
-            Websites we have built
+            Founder’s experience
           </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {projects.map((p) => (

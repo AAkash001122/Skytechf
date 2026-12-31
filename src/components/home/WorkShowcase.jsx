@@ -1,44 +1,68 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { projects } from '../../config/projects';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, ChevronRight } from 'lucide-react';
+import { projects, workedAs } from '../../config/projects';
 import Section, { SectionHeading } from '../Section';
 import Reveal from '../Reveal';
 import Button from '../Button';
 
-const domain = (url) => new URL(url).hostname.replace(/^www\./, '');
-
-/** Every project on the Home page; the full story of each is on Our Work. */
+/** The founder's earlier work: a list on one side, the selected project on the other. */
 export default function WorkShowcase() {
+  const [slug, setSlug] = useState(projects[0].slug);
+  const project = projects.find((p) => p.slug === slug);
+
   return (
     <Section id="work">
-      <SectionHeading eyebrow="Our Work" title="Live products we have built" text="Open any of them: these are real websites running today." />
-      <div className="mt-12 grid justify-center gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {projects.map((p, i) => (
-          <Reveal key={p.slug} delay={(i % 3) * 0.08} className="h-full">
-            <article className="tech-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/70 transition-all duration-300 hover:-translate-y-1.5 hover:border-accent/60 hover:shadow-[0_24px_60px_-30px_var(--color-primary)]">
-              <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} (new tab)`} className="relative block overflow-hidden">
-                <img src={p.image} alt={`${p.name} website`} loading="lazy" width="800" height="500" className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-                <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-3 py-1 font-mono text-[11px] text-white backdrop-blur">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-success" /> {domain(p.liveUrl)}
-                </span>
-              </a>
-              <div className="flex flex-1 flex-col p-5">
-                <p className="text-xs uppercase tracking-widest text-accent-text">{p.category}</p>
-                <h3 className="mt-1.5 text-xl font-semibold">{p.name}</h3>
-                <p className="mt-2 flex-1 text-sm text-muted">{p.summary}</p>
-                <div className="mt-4 flex items-center justify-between gap-3 text-sm font-semibold">
-                  <Link to={`/portfolio#${p.slug}`} className="text-muted transition-colors hover:text-primary-text">Details</Link>
-                  <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary-text">
-                    Visit site <ArrowUpRight size={15} aria-hidden="true" />
-                  </a>
+      <SectionHeading
+        eyebrow="Founder’s experience"
+        title="Hands-on experience behind SkyTech"
+        text="Before starting SkyTech, our founder Akash Singh built or worked on these products: some solo, some in a team and some as part of a job."
+      />
+      <Reveal className="mt-12">
+        <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+          <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+            {projects.map((p) => {
+              const on = p.slug === slug;
+              return (
+                <li key={p.slug} className="shrink-0 lg:shrink">
+                  <button type="button" aria-pressed={on} onClick={() => setSlug(p.slug)} className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${on ? 'border-primary/70 bg-primary/10 shadow-[0_0_28px_-12px_var(--color-primary)]' : 'border-line bg-surface/60 hover:border-primary/40'}`}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block whitespace-nowrap font-semibold">{p.name}</span>
+                      <span className="hidden text-xs text-muted lg:block">{p.category}</span>
+                    </span>
+                    <ChevronRight size={16} aria-hidden="true" className={`hidden shrink-0 transition-transform lg:block ${on ? 'translate-x-1 text-primary' : 'text-muted'}`} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="tech-card card-bright overflow-hidden rounded-3xl border border-ink/10">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article key={project.slug} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }} className="grid gap-5 p-5 sm:grid-cols-[1.1fr_1fr] sm:p-6">
+                <img src={project.image} alt={`${project.name} screenshot`} loading="lazy" width="1200" height="750" className="aspect-[16/10] w-full self-start rounded-2xl border border-line object-cover object-top" />
+                <div className="flex flex-col">
+                  <p className="w-fit rounded-full border border-success/40 bg-success/10 px-3 py-1 text-xs font-semibold text-success">{workedAs[project.workedAs] ?? 'Founder’s experience'}</p>
+                  <h3 className="mt-3 text-2xl font-bold">{project.name}</h3>
+                  <p className="mt-2 text-sm text-muted">{project.summary}</p>
+                  {project.tech.length > 0 && (
+                    <ul aria-label="Technologies" className="mt-4 flex flex-wrap gap-1.5">
+                      {project.tech.map((t) => <li key={t} className="rounded-md border border-line px-2 py-0.5 text-xs text-muted">{t}</li>)}
+                    </ul>
+                  )}
+                  <div className="mt-auto flex flex-wrap items-center gap-4 pt-5 text-sm font-semibold">
+                    <Link to={`/portfolio#${project.slug}`} className="inline-flex items-center gap-1 text-primary-text">Details <ArrowRight size={14} aria-hidden="true" /></Link>
+                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-muted transition-colors hover:text-ink">Open website <ArrowUpRight size={14} aria-hidden="true" /></a>
+                  </div>
                 </div>
-              </div>
-            </article>
-          </Reveal>
-        ))}
-      </div>
+              </motion.article>
+            </AnimatePresence>
+          </div>
+        </div>
+      </Reveal>
       <div className="mt-8">
-        <Button to="/portfolio" variant="secondary">See all project details <ArrowRight size={16} aria-hidden="true" /></Button>
+        <Button to="/portfolio" variant="secondary">See the full experience <ArrowRight size={16} aria-hidden="true" /></Button>
       </div>
     </Section>
   );

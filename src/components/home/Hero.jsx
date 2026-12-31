@@ -70,7 +70,7 @@ export default function Hero() {
             <Button to="/contact" className="px-7 py-3.5 text-base">
               Start Your Project <ArrowRight size={18} aria-hidden="true" />
             </Button>
-            <Button to="/portfolio" variant="secondary" className="px-7 py-3.5 text-base">View Our Work</Button>
+            <Button to="/portfolio" variant="secondary" className="px-7 py-3.5 text-base">Founder’s experience</Button>
           </motion.div>
 
           <motion.ul variants={item} className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink/85">

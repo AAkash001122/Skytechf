@@ -55,8 +55,8 @@ const replies = {
     links: [{ label: 'See careers', to: '/career' }],
   },
   portfolio: {
-    text: 'We have built music distribution and streaming platforms, online stores and company websites. Our portfolio page has the details.',
-    links: [{ label: 'View our work', to: '/portfolio' }],
+    text: 'Our founder has built or worked on music distribution and streaming platforms, online stores and company websites, solo, in teams and at work. The Experience page has the details.',
+    links: [{ label: 'See the experience', to: '/portfolio' }],
   },
   timeline: { text: site.faqs[1].a, links: [{ label: 'Plan my project', to: '/contact' }] },
   ownership: { text: site.faqs[2].a },

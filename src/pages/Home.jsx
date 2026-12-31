@@ -12,7 +12,6 @@ import Why from '../components/home/Why';
 import Engagement from '../components/home/Engagement';
 import Faq from '../components/home/Faq';
 import WorkShowcase from '../components/home/WorkShowcase';
-import LiveProof from '../components/home/LiveProof';
 import ProjectPlanner from '../components/home/ProjectPlanner';
 
 export default function Home() {
@@ -36,13 +35,12 @@ export default function Home() {
         </div>
       </Section>
 
-      <WorkShowcase />
-      <LiveProof />
       <Process />
 
       <TechStrip />
       <SystemHub />
       <Why />
+      <WorkShowcase />
       <Engagement />
       <Faq />
       <ProjectPlanner />
